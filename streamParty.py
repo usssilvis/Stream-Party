@@ -41,25 +41,22 @@ class App(ctk.CTk):
         if mode == "Light Mode":
             ctk.set_appearance_mode("light")
             settings.update({"appearance_mode": "light"})
-            self.save_user_settings()
         elif mode == "Dark Mode":
             ctk.set_appearance_mode("dark")
             settings.update({"appearance_mode": "dark"})
-            self.save_user_settings()
+        self.save_user_settings()
 
     def change_color_theme(self, theme):
         if theme == "Blue":
             ctk.set_default_color_theme("blue")
             settings.update({"color_theme": "blue"})
-            self.save_user_settings()
         elif theme == "Green":
             ctk.set_default_color_theme("green")
             settings.update({"color_theme": "green"})
-            self.save_user_settings()
         elif theme == "Dark Blue":
             ctk.set_default_color_theme("dark-blue")
             settings.update({"color_theme": "dark-blue"})
-            self.save_user_settings()
+        self.save_user_settings()
 
     def load_user_settings(self):
         global settings
@@ -85,8 +82,7 @@ class App(ctk.CTk):
                 "color_theme": "blue",
             }
             settings = default_settings
-            with open("user_settings.json", "w") as f:
-                json.dump(default_settings, f, indent=4)
+            self.save_user_settings()
 
     def save_user_settings(self):
         with open("user_settings.json", "w") as f:
