@@ -15,9 +15,6 @@ import CTkMenuBar
 ## Default color theme cannot be changed while running, but can be changed in user_settings.json and will be applied on next run
 # Possibly build an installer instead of converting to exe with pyinstaller
 
-# ctk.set_appearance_mode("system") # Modes: "system" (default), "dark", "light"
-# ctk.set_default_color_theme("blue") # Themes: "blue" (default), "green", "dark-blue"
-
 class App(ctk.CTk):
     def __init__(self):
         self.load_user_settings()
@@ -65,9 +62,9 @@ class App(ctk.CTk):
             self.save_user_settings()
 
     def load_user_settings(self):
+        global settings
         try:
             with open("user_settings.json", "r") as f:
-                global settings
                 settings = json.load(f)
                 # Apply settings to the app
                 if "appearance_mode" in settings:
@@ -82,8 +79,9 @@ class App(ctk.CTk):
             # If the file doesn't exist, create it with default settings
             default_settings = {
                 "appearance_mode": "system",
-                "color_theme": "blue"
+                "color_theme": "blue",
             }
+            settings = default_settings
             with open("user_settings.json", "w") as f:
                 json.dump(default_settings, f, indent=4)
 
