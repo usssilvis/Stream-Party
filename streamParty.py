@@ -35,6 +35,10 @@ class App(ctk.CTk):
         mode_submenu = mode_dropdown.add_submenu("Appearance Mode")
         mode_submenu.add_option("Light Mode", command=lambda: self.change_mode("Light Mode"))
         mode_submenu.add_option("Dark Mode", command=lambda: self.change_mode("Dark Mode"))
+        theme_submenu = mode_dropdown.add_submenu("Color Theme")
+        theme_submenu.add_option("Blue", command=lambda: self.change_color_theme("Blue"))
+        theme_submenu.add_option("Green", command=lambda: self.change_color_theme("Green"))
+        theme_submenu.add_option("Dark Blue", command=lambda: self.change_color_theme("Dark Blue"))
 
     def change_mode(self, mode):
         if mode == "Light Mode":
@@ -44,6 +48,20 @@ class App(ctk.CTk):
         elif mode == "Dark Mode":
             ctk.set_appearance_mode("dark")
             settings.update({"appearance_mode": "dark"})
+            self.save_user_settings()
+
+    def change_color_theme(self, theme):
+        if theme == "Blue":
+            ctk.set_default_color_theme("blue")
+            settings.update({"color_theme": "blue"})
+            self.save_user_settings()
+        elif theme == "Green":
+            ctk.set_default_color_theme("green")
+            settings.update({"color_theme": "green"})
+            self.save_user_settings()
+        elif theme == "Dark Blue":
+            ctk.set_default_color_theme("dark-blue")
+            settings.update({"color_theme": "dark-blue"})
             self.save_user_settings()
 
     def load_user_settings(self):
