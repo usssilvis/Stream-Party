@@ -11,9 +11,9 @@ import CTkMenuBar
 # Main window for displaying goals and milestones
 ## Sliders/numeric values for progress tracking - easy to update
 ## If no goals or milestones, display a sample set of goals and milestones to get started
-# Support dark mode and light mode - save to user_settings.json
-## Default color theme cannot be changed while running, but can be changed in user_settings.json and will be applied on next run
 # Possibly build an installer instead of converting to exe with pyinstaller
+
+
 
 class App(ctk.CTk):
     def __init__(self):
@@ -71,10 +71,13 @@ class App(ctk.CTk):
                     ctk.set_appearance_mode(settings["appearance_mode"])
                 else:
                     ctk.set_appearance_mode("system")  # Default to system mode if not specified
+                    settings["appearance_mode"] = "system"
                 if "color_theme" in settings:
                     ctk.set_default_color_theme(settings["color_theme"])
                 else:
                     ctk.set_default_color_theme("blue")  # Default to blue theme if not specified
+                    settings["color_theme"] = "blue"
+            self.save_user_settings()  # Save settings to ensure defaults are written if they were missing
         except FileNotFoundError:
             # If the file doesn't exist, create it with default settings
             default_settings = {
