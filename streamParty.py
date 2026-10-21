@@ -13,6 +13,11 @@ import CTkMenuBar
 ## If no goals or milestones, display a sample set of goals and milestones to get started
 # Possibly build an installer instead of converting to exe with pyinstaller
 
+class MenuDropdown():
+    def __init__(self, widget, name, options, method):
+        submenu = widget.add_submenu(name)
+        for option in options:
+            submenu.add_option(option, command=lambda opt=option: method(opt))
 
 
 class App(ctk.CTk):
@@ -25,17 +30,11 @@ class App(ctk.CTk):
         self.minsize(800, 600)
         self.resizable(True, True)
 
-
         menu_bar = CTkMenuBar.CTkMenuBar(self)
         settings_button = menu_bar.add_cascade("Settings")
-        mode_dropdown = CTkMenuBar.CustomDropdownMenu(widget=settings_button)
-        mode_submenu = mode_dropdown.add_submenu("Appearance Mode")
-        mode_submenu.add_option("Light Mode", command=lambda: self.change_mode("Light Mode"))
-        mode_submenu.add_option("Dark Mode", command=lambda: self.change_mode("Dark Mode"))
-        theme_submenu = mode_dropdown.add_submenu("Color Theme")
-        theme_submenu.add_option("Blue", command=lambda: self.change_color_theme("Blue"))
-        theme_submenu.add_option("Green", command=lambda: self.change_color_theme("Green"))
-        theme_submenu.add_option("Dark Blue", command=lambda: self.change_color_theme("Dark Blue"))
+        settings_dropdown = CTkMenuBar.CustomDropdownMenu(widget=settings_button)
+        mode_submenu = MenuDropdown(widget=settings_dropdown, name="Appearance Mode", options=["Light Mode", "Dark Mode"], method=self.change_mode)
+        theme_submenu = MenuDropdown(widget=settings_dropdown, name="Color Theme", options=["Blue", "Green", "Dark Blue"], method=self.change_color_theme)
 
     def change_mode(self, mode):
         if mode == "Light Mode":
@@ -86,7 +85,7 @@ class App(ctk.CTk):
 
     def save_user_settings(self):
         with open("user_settings.json", "w") as f:
-            json.dump(settings, f, indent=4)
+            json.dump(settings, f, indent=4, sort_keys=True)
 
 
 app = App()
