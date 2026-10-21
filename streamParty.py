@@ -15,11 +15,13 @@ import CTkMenuBar
 ## Default color theme cannot be changed while running, but can be changed in user_settings.json and will be applied on next run
 # Possibly build an installer instead of converting to exe with pyinstaller
 
-ctk.set_appearance_mode("system") # Modes: "system" (default), "dark", "light"
-ctk.set_default_color_theme("blue") # Themes: "blue" (default), "green", "dark-blue"
+# ctk.set_appearance_mode("system") # Modes: "system" (default), "dark", "light"
+# ctk.set_default_color_theme("blue") # Themes: "blue" (default), "green", "dark-blue"
 
 class App(ctk.CTk):
     def __init__(self):
+        self.load_user_settings()
+        
         super().__init__()
         self.title("Stream Party")
         self.geometry("1200x800")
@@ -37,8 +39,39 @@ class App(ctk.CTk):
     def change_mode(self, mode):
         if mode == "Light Mode":
             ctk.set_appearance_mode("light")
+            settings.update({"appearance_mode": "light"})
+            self.save_user_settings()
         elif mode == "Dark Mode":
             ctk.set_appearance_mode("dark")
+            settings.update({"appearance_mode": "dark"})
+            self.save_user_settings()
+
+    def load_user_settings(self):
+        try:
+            with open("user_settings.json", "r") as f:
+                global settings
+                settings = json.load(f)
+                # Apply settings to the app
+                if "appearance_mode" in settings:
+                    ctk.set_appearance_mode(settings["appearance_mode"])
+                else:
+                    ctk.set_appearance_mode("system")  # Default to system mode if not specified
+                if "color_theme" in settings:
+                    ctk.set_default_color_theme(settings["color_theme"])
+                else:
+                    ctk.set_default_color_theme("blue")  # Default to blue theme if not specified
+        except FileNotFoundError:
+            # If the file doesn't exist, create it with default settings
+            default_settings = {
+                "appearance_mode": "system",
+                "color_theme": "blue"
+            }
+            with open("user_settings.json", "w") as f:
+                json.dump(default_settings, f, indent=4)
+
+    def save_user_settings(self):
+        with open("user_settings.json", "w") as f:
+            json.dump(settings, f, indent=4)
 
 
 app = App()
