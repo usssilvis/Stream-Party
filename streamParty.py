@@ -5,7 +5,7 @@ import json # https://docs.python.org/3/library/json.html
 import CTkMenuBar # https://pypi.org/project/CTkMenuBar/
 
 # Create top bar menu
-## Conversions menu for bits, subs, other? to $ (support multiple currencies) - save to user_settings.json
+## Create popup to warn that the program must be restarted for color theme to take effect
 ## Allow for saving of recurring goals and milestones
 ## Create window for creating new goals and milestones
 # Main window for displaying goals and milestones
@@ -13,13 +13,13 @@ import CTkMenuBar # https://pypi.org/project/CTkMenuBar/
 ## If no goals or milestones, display a sample set of goals and milestones to get started
 # Possibly build an installer instead of converting to exe with pyinstaller
 
-class MenuDropdown():
+class MenuDropdown:
     def __init__(self, widget, name, options, method):
         submenu = widget.add_submenu(name)
         for option in options:
             submenu.add_option(option, command=lambda opt=option: method(opt))
 
-appearance_themes = {
+button_values = {
     "Light Mode": "light",
     "Dark Mode": "dark",
     "Blue": "blue",
@@ -38,24 +38,40 @@ class App(ctk.CTk):
         self.resizable(True, True)
 
         menu_bar = CTkMenuBar.CTkMenuBar(self)
+        # Create the Settings menu - settings are saved to user_settings.json and applied on app restart
         settings_button = menu_bar.add_cascade("Settings")
         settings_dropdown = CTkMenuBar.CustomDropdownMenu(widget=settings_button)
         mode_submenu = MenuDropdown(widget=settings_dropdown, name="Appearance Mode", options=["Light Mode", "Dark Mode"], method=self.change_mode)
         theme_submenu = MenuDropdown(widget=settings_dropdown, name="Color Theme", options=["Blue", "Green", "Dark Blue"], method=self.change_color_theme)
         currency_submenu = MenuDropdown(widget=settings_dropdown, name="Currency Symbol", options=["$", "€", "£"], method=self.change_currency_symbol)
+        settings_dropdown.add_separator()
+        bits_input = settings_dropdown.add_option("Set Bits to Currency Conversion", command=self.set_bits_conversion)
+        subs_input = settings_dropdown.add_option("Set Subscriptions to Currency Conversion", command=self.set_subs_conversion)
+
 
     def change_mode(self, mode):
-        ctk.set_appearance_mode(appearance_themes[mode])
-        settings.update({"appearance_mode": appearance_themes[mode]})
+        ctk.set_appearance_mode(button_values[mode])
+        settings.update({"appearance_mode": button_values[mode]})
         self.save_user_settings()
 
     def change_color_theme(self, theme):
-        ctk.set_default_color_theme(appearance_themes[theme])
-        settings.update({"color_theme": appearance_themes[theme]})
+        settings.update({"color_theme": button_values[theme]})
         self.save_user_settings()
 
     def change_currency_symbol(self, symbol):
         settings.update({"currency_symbol": symbol})
+        self.save_user_settings()
+
+    def set_bits_conversion(self):
+        bits_window = ctk.CTkInputDialog(title="Bits to Currency Conversion", text="Enter the value of 100 bits.")
+        bits_value = bits_window.get_input()
+        settings.update({"bits_to_currency": str(bits_value)})
+        self.save_user_settings()
+
+    def set_subs_conversion(self):
+        subs_window = ctk.CTkInputDialog(title="Subscriptions to Currency Conversion", text="Enter the value of 1 subscription.")
+        subs_value = subs_window.get_input()
+        settings.update({"subs_to_currency": str(subs_value)})
         self.save_user_settings()
 
     def load_user_settings(self):
@@ -76,13 +92,19 @@ class App(ctk.CTk):
                     settings["color_theme"] = "blue"
                 if "currency_symbol" not in settings:
                     settings["currency_symbol"] = "$"  # Default to USD if not specified
+                if "bits_to_currency" not in settings:
+                    settings["bits_to_currency"] = "1"  # Default conversion rate
+                if "subs_to_currency" not in settings:
+                    settings["subs_to_currency"] = "2.50"  # Default conversion rate
             self.save_user_settings()  # Save settings to ensure defaults are written if they were missing
         except FileNotFoundError:
             # If the file doesn't exist, create it with default settings
             default_settings = {
                 "appearance_mode": "system",
                 "color_theme": "blue",
-                "currency_symbol": "$"
+                "currency_symbol": "$",
+                "bits_to_currency": "1",
+                "subs_to_currency": "2.50"
             }
             settings = default_settings
             self.save_user_settings()

@@ -1,5 +1,7 @@
 {
     "appearance_mode": "system",
+    "bits_to_currency": "1",
     "color_theme": "blue",
-    "currency_symbol": "$"
+    "currency_symbol": "$",
+    "subs_to_currency": "2.50"
 }
