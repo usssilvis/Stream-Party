@@ -2,7 +2,7 @@ import math
 import tkinter as tk # https://docs.python.org/3/library/tkinter.html
 import customtkinter as ctk # https://customtkinter.tomschimansky.com/documentation/
 import json # https://docs.python.org/3/library/json.html
-import CTkMenuBar 
+import CTkMenuBar # https://pypi.org/project/CTkMenuBar/
 
 # Create top bar menu
 ## Conversions menu for bits, subs, other? to $ (support multiple currencies) - save to user_settings.json
@@ -19,6 +19,13 @@ class MenuDropdown():
         for option in options:
             submenu.add_option(option, command=lambda opt=option: method(opt))
 
+appearance_themes = {
+    "Light Mode": "light",
+    "Dark Mode": "dark",
+    "Blue": "blue",
+    "Green": "green",
+    "Dark Blue": "dark-blue"
+}
 
 class App(ctk.CTk):
     def __init__(self):
@@ -35,26 +42,20 @@ class App(ctk.CTk):
         settings_dropdown = CTkMenuBar.CustomDropdownMenu(widget=settings_button)
         mode_submenu = MenuDropdown(widget=settings_dropdown, name="Appearance Mode", options=["Light Mode", "Dark Mode"], method=self.change_mode)
         theme_submenu = MenuDropdown(widget=settings_dropdown, name="Color Theme", options=["Blue", "Green", "Dark Blue"], method=self.change_color_theme)
+        currency_submenu = MenuDropdown(widget=settings_dropdown, name="Currency Symbol", options=["$", "€", "£"], method=self.change_currency_symbol)
 
     def change_mode(self, mode):
-        if mode == "Light Mode":
-            ctk.set_appearance_mode("light")
-            settings.update({"appearance_mode": "light"})
-        elif mode == "Dark Mode":
-            ctk.set_appearance_mode("dark")
-            settings.update({"appearance_mode": "dark"})
+        ctk.set_appearance_mode(appearance_themes[mode])
+        settings.update({"appearance_mode": appearance_themes[mode]})
         self.save_user_settings()
 
     def change_color_theme(self, theme):
-        if theme == "Blue":
-            ctk.set_default_color_theme("blue")
-            settings.update({"color_theme": "blue"})
-        elif theme == "Green":
-            ctk.set_default_color_theme("green")
-            settings.update({"color_theme": "green"})
-        elif theme == "Dark Blue":
-            ctk.set_default_color_theme("dark-blue")
-            settings.update({"color_theme": "dark-blue"})
+        ctk.set_default_color_theme(appearance_themes[theme])
+        settings.update({"color_theme": appearance_themes[theme]})
+        self.save_user_settings()
+
+    def change_currency_symbol(self, symbol):
+        settings.update({"currency_symbol": symbol})
         self.save_user_settings()
 
     def load_user_settings(self):
@@ -73,12 +74,15 @@ class App(ctk.CTk):
                 else:
                     ctk.set_default_color_theme("blue")  # Default to blue theme if not specified
                     settings["color_theme"] = "blue"
+                if "currency_symbol" not in settings:
+                    settings["currency_symbol"] = "$"  # Default to USD if not specified
             self.save_user_settings()  # Save settings to ensure defaults are written if they were missing
         except FileNotFoundError:
             # If the file doesn't exist, create it with default settings
             default_settings = {
                 "appearance_mode": "system",
                 "color_theme": "blue",
+                "currency_symbol": "$"
             }
             settings = default_settings
             self.save_user_settings()
