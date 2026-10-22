@@ -91,6 +91,10 @@ class App(ctk.CTk):
         with open("user_settings.json", "w") as f:
             json.dump(settings, f, indent=4, sort_keys=True)
 
+    def format_currency(self, amount):
+        symbol = settings["currency_symbol"]
+        return f"{symbol} {amount:,.2f}"
+
 
 app = App()
 app.mainloop()
