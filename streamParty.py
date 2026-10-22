@@ -45,8 +45,8 @@ class App(ctk.CTk):
         theme_submenu = MenuDropdown(widget=settings_dropdown, name="Color Theme", options=["Blue", "Green", "Dark Blue"], method=self.change_color_theme)
         currency_submenu = MenuDropdown(widget=settings_dropdown, name="Currency Symbol", options=["$", "€", "£"], method=self.change_currency_symbol)
         settings_dropdown.add_separator()
-        bits_input = settings_dropdown.add_option("Set Bits to Currency Conversion", command=self.set_bits_conversion)
-        subs_input = settings_dropdown.add_option("Set Subscriptions to Currency Conversion", command=self.set_subs_conversion)
+        bits_input = settings_dropdown.add_option(f"Set Bits to {settings['currency_symbol']} Conversion", command=self.set_bits_conversion)
+        subs_input = settings_dropdown.add_option(f"Set Subscriptions to {settings['currency_symbol']} Conversion", command=self.set_subs_conversion)
 
 
     def change_mode(self, mode):
@@ -63,16 +63,18 @@ class App(ctk.CTk):
         self.save_user_settings()
 
     def set_bits_conversion(self):
-        bits_window = ctk.CTkInputDialog(title="Bits to Currency Conversion", text="Enter the value of 100 bits.")
+        bits_window = ctk.CTkInputDialog(title=f"Bits to {settings['currency_symbol']} Conversion", text="Enter the value of 100 bits.")
         bits_value = bits_window.get_input()
-        settings.update({"bits_to_currency": str(bits_value)})
-        self.save_user_settings()
+        if bits_value is not None and bits_value != "":
+            settings.update({"bits_to_currency": str(bits_value)})
+            self.save_user_settings()
 
     def set_subs_conversion(self):
-        subs_window = ctk.CTkInputDialog(title="Subscriptions to Currency Conversion", text="Enter the value of 1 subscription.")
+        subs_window = ctk.CTkInputDialog(title=f"Subscriptions to {settings['currency_symbol']} Conversion", text="Enter the value of 1 subscription.")
         subs_value = subs_window.get_input()
-        settings.update({"subs_to_currency": str(subs_value)})
-        self.save_user_settings()
+        if subs_value is not None and subs_value != "":
+            settings.update({"subs_to_currency": str(subs_value)})
+            self.save_user_settings()
 
     def load_user_settings(self):
         global settings
