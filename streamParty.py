@@ -20,6 +20,17 @@ class MenuDropdown:
         for option in options:
             submenu.add_option(option, command=lambda opt=option: method(opt))
 
+class ErrorToplevelWindow(ctk.CTkToplevel):
+    def __init__(self, title, text, width=400, height=300):
+        super().__init__()
+        self.title(title)
+        self.geometry(f"{width}x{height}")
+        self.resizable(False, False)
+        self.transient(self.master)  # Set the parent window
+        self.grab_set()  # Make the window modal
+        self.label = ctk.CTkLabel(self, text=text, font=ctk.CTkFont(size=18, weight="bold"))
+        self.label.pack(pady=120)
+
 button_values = {
     "Light Mode": "light",
     "Dark Mode": "dark",
@@ -70,16 +81,31 @@ class App(ctk.CTk):
     def set_bits_conversion(self):
         bits_window = ctk.CTkInputDialog(title=f"Bits to {settings['currency_symbol']} Conversion", text="Enter the value of 100 bits.")
         bits_value = bits_window.get_input()
-        if bits_value is not None and bits_value != "":
-            settings.update({"bits_to_currency": str(bits_value)})
+        if self.valid_input(bits_value):
+            settings.update({"bits_to_currency": str(bits_value.strip())})
             self.save_user_settings()
+        else:
+            error_window = ErrorToplevelWindow(title="Invalid Input", text="Please enter a valid number \nfor the conversion rate.")
 
     def set_subs_conversion(self):
         subs_window = ctk.CTkInputDialog(title=f"Subscriptions to {settings['currency_symbol']} Conversion", text="Enter the value of 1 subscription.")
         subs_value = subs_window.get_input()
-        if subs_value is not None and subs_value != "":
-            settings.update({"subs_to_currency": str(subs_value)})
+        if self.valid_input(subs_value):
+            settings.update({"subs_to_currency": str(subs_value.strip())})
             self.save_user_settings()
+        else:
+            error_window = ErrorToplevelWindow(title="Invalid Input", text="Please enter a valid number \nfor the conversion rate.")
+
+    def valid_input(self, input_str):
+        if input_str is None or input_str.strip() == "":
+            return False
+        try:
+            x = float(input_str.strip())
+            if x < 0:
+                return False
+            return True
+        except ValueError:
+            return False
 
     def load_user_settings(self):
         global settings
