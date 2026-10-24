@@ -95,7 +95,5 @@ def open_goals_and_milestones(filename="goals_and_milestones.json"):
 def save_goals_and_milestones(full_list, filename="goals_and_milestones.json"):
     if not filename:
         return  # Exit the function if no filename is provided
-    if ".json" not in filename:
-        filename += ".json"
     with open(filename, "w") as f:
         json.dump(full_list, f, indent=4)

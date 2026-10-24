@@ -49,7 +49,16 @@ class App(ctk.CTk):
         self.minsize(800, 600)
         self.resizable(True, True)
 
+        self.full_list = form_list(goal_num=2, milestone_num=2)  # Initialize with 2 goals and 2 milestones
+
         menu_bar = CTkMenuBar.CTkMenuBar(self)
+
+        # Create the File menu - save and open goals and milestones
+        file_button = menu_bar.add_cascade("File")
+        file_dropdown = CTkMenuBar.CustomDropdownMenu(widget=file_button)
+        file_dropdown.add_option("Open", command=self.open_file_dialog)
+        file_dropdown.add_option("Save", command=self.saveas_file_dialog)
+
         # Create the Settings menu - settings are saved to user_settings.json and applied on app restart
         settings_button = menu_bar.add_cascade("Settings")
         settings_dropdown = CTkMenuBar.CustomDropdownMenu(widget=settings_button)
@@ -148,23 +157,25 @@ class App(ctk.CTk):
         with open("user_settings.json", "w") as f:
             json.dump(settings, f, indent=4, sort_keys=True)
 
-    def saveas_file_dialog(self):
-        filetypes = ("JSON files", "*.json")
-        filepath = Path(settings.get("directory", str(Path.cwd())))
-        filename = ctk.filedialog.asksaveasfilename(title="Save File", initialdir=filepath, filetypes=[filetypes])
-        filepath_update = Path(filename).parent
-        settings.update({"directory": str(filepath_update)})
-        self.save_user_settings()
-        return filename
-
     def open_file_dialog(self):
         filetypes = ("JSON files", "*.json")
         filepath = Path(settings.get("directory", str(Path.cwd())))
-        filename = ctk.filedialog.askopenfilename(title="Open File", initialdir=filepath, filetypes=[filetypes])
+        filename = ctk.filedialog.askopenfilename(title="Open File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
         filepath_update = Path(filename).parent
         settings.update({"directory": str(filepath_update)})
         self.save_user_settings()
-        return filename
+        self.full_list = open_goals_and_milestones(filename)
+        return
+
+    def saveas_file_dialog(self):
+        filetypes = ("JSON files", "*.json")
+        filepath = Path(settings.get("directory", str(Path.cwd())))
+        filename = ctk.filedialog.asksaveasfilename(title="Save File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
+        filepath_update = Path(filename).parent
+        settings.update({"directory": str(filepath_update)})
+        self.save_user_settings()
+        save_goals_and_milestones(self.full_list, filename)
+        return
 
     def format_currency(self, amount):
         symbol = settings["currency_symbol"]
