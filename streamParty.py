@@ -8,10 +8,15 @@ from pathlib import Path
 ## Create popup to warn that the program must be restarted for color theme to take effect
 ### May need to destroy and recreate the app window to apply the new color theme without restarting the program
 ## Allow for saving of recurring goals and milestones
+### Show indication when list in internal memory is not saved to file
 ## Create window for creating new goals and milestones
 # Main window for displaying goals and milestones
 ## Sliders/numeric values for progress tracking - easy to update
+## Consider a debounce on updates to bits/subs/donations values, or only consider positive deltas, or use a button to force update
+## Function to update values should loop through goals and milestones
+## Save bits, subs, donations, and other session metadata to the full_list
 ## If no goals or milestones, display a sample set of goals and milestones to get started
+### Perhaps disable (state) entries/buttons/etc. if a sample version is shown
 # Possibly build an installer instead of converting to exe with pyinstaller
 
 class MenuDropdown:
@@ -66,9 +71,8 @@ class App(ctk.CTk):
         theme_submenu = MenuDropdown(widget=settings_dropdown, name="Color Theme", options=["Blue", "Green", "Dark Blue"], method=self.change_color_theme)
         currency_submenu = MenuDropdown(widget=settings_dropdown, name="Currency Symbol", options=["$", "€", "£"], method=self.change_currency_symbol)
         settings_dropdown.add_separator()
-        global bits_input, subs_input
-        bits_input = settings_dropdown.add_option(f"Set Bits to {settings['currency_symbol']} Conversion", command=self.set_bits_conversion)
-        subs_input = settings_dropdown.add_option(f"Set Subscriptions to {settings['currency_symbol']} Conversion", command=self.set_subs_conversion)
+        self.bits_input = settings_dropdown.add_option(f"Set Bits to {settings['currency_symbol']} Conversion", command=self.set_bits_conversion)
+        self.subs_input = settings_dropdown.add_option(f"Set Subscriptions to {settings['currency_symbol']} Conversion", command=self.set_subs_conversion)
 
     def change_mode(self, mode):
         ctk.set_appearance_mode(button_values[mode])
@@ -83,8 +87,8 @@ class App(ctk.CTk):
         settings.update({"currency_symbol": symbol})
         self.save_user_settings()
         # Apply the new currency symbol to any place where it has already been used
-        bits_input.configure(text=f"Set Bits to {settings['currency_symbol']} Conversion")
-        subs_input.configure(text=f"Set Subscriptions to {settings['currency_symbol']} Conversion")
+        self.bits_input.configure(text=f"Set Bits to {settings['currency_symbol']} Conversion")
+        self.subs_input.configure(text=f"Set Subscriptions to {settings['currency_symbol']} Conversion")
 
     def set_bits_conversion(self):
         bits_window = ctk.CTkInputDialog(title=f"Bits to {settings['currency_symbol']} Conversion", text="Enter the value of 100 bits.")
