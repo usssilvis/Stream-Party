@@ -6,7 +6,7 @@ import CTkMenuBar # https://pypi.org/project/CTkMenuBar/
 
 # Create top bar menu
 ## Create popup to warn that the program must be restarted for color theme to take effect
-### May need to destroy and recreate the app window to apply the new color theme and currency symbol settings without restarting the program
+### May need to destroy and recreate the app window to apply the new color theme without restarting the program
 ## Allow for saving of recurring goals and milestones
 ## Create window for creating new goals and milestones
 # Main window for displaying goals and milestones
@@ -82,7 +82,7 @@ class App(ctk.CTk):
         bits_window = ctk.CTkInputDialog(title=f"Bits to {settings['currency_symbol']} Conversion", text="Enter the value of 100 bits.")
         bits_value = bits_window.get_input()
         if self.valid_input(bits_value):
-            settings.update({"bits_to_currency": str(bits_value.strip())})
+            settings.update({"bits_to_currency": float(bits_value.strip())})
             self.save_user_settings()
         else:
             error_window = ErrorToplevelWindow(title="Invalid Input", text="Please enter a valid number \nfor the conversion rate.")
@@ -91,7 +91,7 @@ class App(ctk.CTk):
         subs_window = ctk.CTkInputDialog(title=f"Subscriptions to {settings['currency_symbol']} Conversion", text="Enter the value of 1 subscription.")
         subs_value = subs_window.get_input()
         if self.valid_input(subs_value):
-            settings.update({"subs_to_currency": str(subs_value.strip())})
+            settings.update({"subs_to_currency": float(subs_value.strip())})
             self.save_user_settings()
         else:
             error_window = ErrorToplevelWindow(title="Invalid Input", text="Please enter a valid number \nfor the conversion rate.")
@@ -126,9 +126,9 @@ class App(ctk.CTk):
                 if "currency_symbol" not in settings:
                     settings["currency_symbol"] = "$"  # Default to USD if not specified
                 if "bits_to_currency" not in settings:
-                    settings["bits_to_currency"] = "1"  # Default conversion rate
+                    settings["bits_to_currency"] = 1.0  # Default conversion rate
                 if "subs_to_currency" not in settings:
-                    settings["subs_to_currency"] = "2.50"  # Default conversion rate
+                    settings["subs_to_currency"] = 2.5  # Default conversion rate
             self.save_user_settings()  # Save settings to ensure defaults are written if they were missing
         except FileNotFoundError:
             # If the file doesn't exist, create it with default settings
@@ -136,8 +136,8 @@ class App(ctk.CTk):
                 "appearance_mode": "system",
                 "color_theme": "blue",
                 "currency_symbol": "$",
-                "bits_to_currency": "1",
-                "subs_to_currency": "2.50"
+                "bits_to_currency": 1.0,
+                "subs_to_currency": 2.5
             }
             settings = default_settings
             self.save_user_settings()
