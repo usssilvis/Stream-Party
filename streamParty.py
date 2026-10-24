@@ -2,7 +2,9 @@ import CTkMenuBar # https://pypi.org/project/CTkMenuBar/
 import customtkinter as ctk # https://customtkinter.tomschimansky.com/documentation/
 from helper import *
 import json # https://docs.python.org/3/library/json.html
+import markdown # https://pypi.org/project/Markdown/
 from pathlib import Path
+from tkinterweb import HtmlFrame # https://tkinterweb.readthedocs.io/en/latest/
 
 # Create top bar menu
 ## Create popup to warn that the program must be restarted for color theme to take effect
@@ -35,6 +37,14 @@ class ErrorToplevelWindow(ctk.CTkToplevel):
         self.grab_set()  # Make the window modal
         self.label = ctk.CTkLabel(self, text=text, font=ctk.CTkFont(size=18, weight="bold"))
         self.label.pack(pady=120)
+
+class DocToplevelWindow(ctk.CTkToplevel):
+    def __init__(self):
+        super().__init__()
+        self.title("StreamParty Documentation")
+        self.geometry("800x600")
+        self.resizable(True, True)
+
 
 button_values = {
     "Light Mode": "light",
@@ -73,6 +83,10 @@ class App(ctk.CTk):
         settings_dropdown.add_separator()
         self.bits_input = settings_dropdown.add_option(f"Set Bits to {settings['currency_symbol']} Conversion", command=self.set_bits_conversion)
         self.subs_input = settings_dropdown.add_option(f"Set Subscriptions to {settings['currency_symbol']} Conversion", command=self.set_subs_conversion)
+
+        # Create a Help button - opens README.md
+        help_button = menu_bar.add_cascade("Help", command=self.open_readme)
+        self.docwindow = None
 
     def change_mode(self, mode):
         ctk.set_appearance_mode(button_values[mode])
@@ -180,6 +194,21 @@ class App(ctk.CTk):
         self.save_user_settings()
         save_goals_and_milestones(self.full_list, filename)
         return
+
+    def open_readme(self):
+        if self.docwindow is None or not self.docwindow.winfo_exists():
+            with open("README.md", "r") as f:
+                self.readme_raw_text = f.read()
+            html = markdown.markdown(self.readme_raw_text)
+            self.docwindow = DocToplevelWindow()
+            self.docframe = HtmlFrame(self.docwindow)
+            self.docframe.load_html(html)
+            self.docframe.pack(fill="both", expand=True)
+            self.docwindow.focus()
+        else:
+            self.docwindow.deiconify()
+            self.docwindow.lift()
+            self.docwindow.focus()
 
     def format_currency(self, amount):
         symbol = settings["currency_symbol"]
