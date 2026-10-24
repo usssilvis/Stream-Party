@@ -1,8 +1,8 @@
-import math
-import tkinter as tk # https://docs.python.org/3/library/tkinter.html
-import customtkinter as ctk # https://customtkinter.tomschimansky.com/documentation/
-import json # https://docs.python.org/3/library/json.html
 import CTkMenuBar # https://pypi.org/project/CTkMenuBar/
+import customtkinter as ctk # https://customtkinter.tomschimansky.com/documentation/
+from helper import *
+import json # https://docs.python.org/3/library/json.html
+from pathlib import Path
 
 # Create top bar menu
 ## Create popup to warn that the program must be restarted for color theme to take effect
@@ -60,7 +60,6 @@ class App(ctk.CTk):
         global bits_input, subs_input
         bits_input = settings_dropdown.add_option(f"Set Bits to {settings['currency_symbol']} Conversion", command=self.set_bits_conversion)
         subs_input = settings_dropdown.add_option(f"Set Subscriptions to {settings['currency_symbol']} Conversion", command=self.set_subs_conversion)
-
 
     def change_mode(self, mode):
         ctk.set_appearance_mode(button_values[mode])
@@ -129,6 +128,8 @@ class App(ctk.CTk):
                     settings["bits_to_currency"] = 1.0  # Default conversion rate
                 if "subs_to_currency" not in settings:
                     settings["subs_to_currency"] = 2.5  # Default conversion rate
+                if "directory" not in settings:
+                    settings["directory"] = str(Path.cwd()) 
             self.save_user_settings()  # Save settings to ensure defaults are written if they were missing
         except FileNotFoundError:
             # If the file doesn't exist, create it with default settings
@@ -137,7 +138,8 @@ class App(ctk.CTk):
                 "color_theme": "blue",
                 "currency_symbol": "$",
                 "bits_to_currency": 1.0,
-                "subs_to_currency": 2.5
+                "subs_to_currency": 2.5,
+                "directory": str(Path.cwd())
             }
             settings = default_settings
             self.save_user_settings()
@@ -145,6 +147,15 @@ class App(ctk.CTk):
     def save_user_settings(self):
         with open("user_settings.json", "w") as f:
             json.dump(settings, f, indent=4, sort_keys=True)
+
+    def saveas_file_dialog(self):
+        filetypes = ("JSON files", "*.json")
+        filepath = Path(settings.get("directory", str(Path.cwd())))
+        filename = ctk.filedialog.asksaveasfilename(title="Save File", initialdir=filepath, filetypes=[filetypes])
+        filepath_update = Path(filename).parent
+        settings.update({"directory": str(filepath_update)})
+        self.save_user_settings()
+        return filename
 
     def format_currency(self, amount):
         symbol = settings["currency_symbol"]
