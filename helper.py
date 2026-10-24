@@ -82,6 +82,16 @@ def delete_milestone(full_list, milestone_id):
     full_list[1] = [milestone for milestone in full_list[1] if milestone["milestone_id"] != milestone_id]
     return full_list
 
+def open_goals_and_milestones(filename="goals_and_milestones.json"):
+    if not filename:
+        return None  # Exit the function if no filename is provided
+    try:
+        with open(filename, "r") as f:
+            full_list = json.load(f)
+            return full_list
+    except:
+        return None  # Return None if the file doesn't exist or can't be opened
+
 def save_goals_and_milestones(full_list, filename="goals_and_milestones.json"):
     if not filename:
         return  # Exit the function if no filename is provided

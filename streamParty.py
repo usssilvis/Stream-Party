@@ -157,6 +157,15 @@ class App(ctk.CTk):
         self.save_user_settings()
         return filename
 
+    def open_file_dialog(self):
+        filetypes = ("JSON files", "*.json")
+        filepath = Path(settings.get("directory", str(Path.cwd())))
+        filename = ctk.filedialog.askopenfilename(title="Open File", initialdir=filepath, filetypes=[filetypes])
+        filepath_update = Path(filename).parent
+        settings.update({"directory": str(filepath_update)})
+        self.save_user_settings()
+        return filename
+
     def format_currency(self, amount):
         symbol = settings["currency_symbol"]
         return f"{symbol} {amount:,.2f}"
