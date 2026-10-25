@@ -94,23 +94,15 @@ class App(ctk.CTk):
         ctk.set_appearance_mode(button_values[mode])
         settings.update({"appearance_mode": button_values[mode]})
         self.save_user_settings()
-        try:
+        try: # Apply new appearance mode setting to the documentation window if it is already open
             if self.docwindow is not None or self.docwindow.winfo_exists():
                 if settings.get("appearance_mode") == "dark":
                     dark_mode = True
                 elif settings.get("appearance_mode") == "light":
                     dark_mode = False
-                else:
-                    try: # if appearance_mode = "system"
-                        if darkdetect.theme() == "Dark":
-                            dark_mode = True
-                        else:
-                            dark_mode = False
-                    except NameError:
-                        dark_mode = False
                 self.docframe.configure(dark_theme_enabled=dark_mode)
                 self.docframe.load_html(self.html)
-        except AttributeError:
+        except AttributeError: # handles the error if the self.docwindow hasn't been initialized
             return
 
     def change_color_theme(self, theme):
