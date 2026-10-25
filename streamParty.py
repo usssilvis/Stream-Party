@@ -43,6 +43,7 @@ class DocToplevelWindow(ctk.CTkToplevel):
         super().__init__()
         self.title("StreamParty Documentation")
         self.geometry("800x600")
+        self.minsize(800, 600)
         self.resizable(True, True)
 
 
@@ -204,7 +205,7 @@ class App(ctk.CTk):
             self.docframe = HtmlFrame(self.docwindow)
             self.docframe.load_html(html)
             self.docframe.pack(fill="both", expand=True)
-            self.docwindow.focus()
+            self.docwindow.after(100, self.docwindow.focus)
         else:
             self.docwindow.deiconify()
             self.docwindow.lift()
