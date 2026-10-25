@@ -23,20 +23,20 @@ The Settings menu dropdown allows a user to change the settings for the app appe
 The settings that can be changed via the Settings Menu are:
 
 - Appearance Mode
-  - Light Mode or Dark Mode
-  - Default setting is system
+    - Light Mode or Dark Mode
+    - Default setting is system
 - Color Theme
-  - Blue, Green, or Dark Blue
-  - Default setting is blue
+    - Blue, Green, or Dark Blue
+    - Default setting is blue
 - Currency Symbol
-  - $ (Dollar), € (Euro), or £ (Pound)
-  - Default setting is $
+    - $ (Dollar), &euro; (Euro), or &pound; (Pound)
+    - Default setting is $
 - Bits to Currency Value
-  - This is the value in the chosen currency of 100 Twitch bits.
-  - Default setting is 1
+    - This is the value in the chosen currency of 100 Twitch bits.
+    - Default setting is 1
 - Subscriptions to Currency Value
-  - This is the value in the chosen currency of 1 Twitch subscription. 
-  - Default settings is 2.50. 
+    - This is the value in the chosen currency of 1 Twitch subscription. 
+    - Default settings is 2.50. 
 
 Other settings are also saved to user_settings.json, but these are the ones that can be changed via the Menu Options.
 
