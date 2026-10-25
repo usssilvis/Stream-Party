@@ -94,6 +94,24 @@ class App(ctk.CTk):
         ctk.set_appearance_mode(button_values[mode])
         settings.update({"appearance_mode": button_values[mode]})
         self.save_user_settings()
+        try:
+            if self.docwindow is not None or self.docwindow.winfo_exists():
+                if settings.get("appearance_mode") == "dark":
+                    dark_mode = True
+                elif settings.get("appearance_mode") == "light":
+                    dark_mode = False
+                else:
+                    try: # if appearance_mode = "system"
+                        if darkdetect.theme() == "Dark":
+                            dark_mode = True
+                        else:
+                            dark_mode = False
+                    except NameError:
+                        dark_mode = False
+                self.docframe.configure(dark_theme_enabled=dark_mode)
+                self.docframe.load_html(self.html)
+        except AttributeError:
+            return
 
     def change_color_theme(self, theme):
         settings.update({"color_theme": button_values[theme]})
@@ -213,10 +231,10 @@ class App(ctk.CTk):
                     dark_mode = False
             with open("README.md", "r") as f:
                 self.readme_raw_text = f.read()
-            html = markdown.markdown(self.readme_raw_text)
+            self.html = markdown.markdown(self.readme_raw_text)
             self.docwindow = DocToplevelWindow()
             self.docframe = HtmlFrame(self.docwindow, dark_theme_enabled=dark_mode)
-            self.docframe.load_html(html)
+            self.docframe.load_html(self.html)
             self.docframe.pack(fill="both", expand=True)
             self.docwindow.after(100, self.docwindow.focus)
         else:
