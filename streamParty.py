@@ -1,5 +1,6 @@
 import CTkMenuBar # https://pypi.org/project/CTkMenuBar/
 import customtkinter as ctk # https://customtkinter.tomschimansky.com/documentation/
+import darkdetect
 from helper import *
 import json # https://docs.python.org/3/library/json.html
 import markdown # https://pypi.org/project/Markdown/
@@ -198,11 +199,23 @@ class App(ctk.CTk):
 
     def open_readme(self):
         if self.docwindow is None or not self.docwindow.winfo_exists():
+            if settings.get("appearance_mode") == "dark":
+                dark_mode = True
+            elif settings.get("appearance_mode") == "light":
+                dark_mode = False
+            else:
+                try: # if appearance_mode = "system"
+                    if darkdetect.theme() == "Dark":
+                        dark_mode = True
+                    else:
+                        dark_mode = False
+                except NameError:
+                    dark_mode = False
             with open("README.md", "r") as f:
                 self.readme_raw_text = f.read()
             html = markdown.markdown(self.readme_raw_text)
             self.docwindow = DocToplevelWindow()
-            self.docframe = HtmlFrame(self.docwindow)
+            self.docframe = HtmlFrame(self.docwindow, dark_theme_enabled=dark_mode)
             self.docframe.load_html(html)
             self.docframe.pack(fill="both", expand=True)
             self.docwindow.after(100, self.docwindow.focus)
