@@ -56,6 +56,11 @@ button_values = {
     "Dark Blue": "dark-blue"
 }
 
+colors = {
+    "dark": "#242424",
+    "light": "#ebebeb",
+}
+
 class App(ctk.CTk):
     def __init__(self):
         self.load_user_settings()
@@ -90,6 +95,74 @@ class App(ctk.CTk):
         help_button = menu_bar.add_cascade("Help", command=self.open_readme)
         self.docwindow = None
 
+        # Create a Calculate Total button - calculates the total value of bits, subs, and donations given inputs and settings
+        calculate_button = menu_bar.add_cascade("Calculate Total", command=self.calculate_total)
+
+        # Register a method to be used as a validation command
+        validate_cmd = (self.register(self.validate_numeric), "%S")
+
+        # Primary Frames
+        self.tracking_frame = ctk.CTkFrame(self, fg_color=(colors["light"], colors["dark"]))
+        self.tracking_frame.place(relwidth=1, relheight=0.2, relx=0, rely=0, y=25)
+        self.goals_frame = ctk.CTkFrame(self, fg_color=(colors["light"], colors["dark"]))
+        self.goals_frame.place(relwidth=0.5, relheight=0.77, relx=0, rely=0.2, y=25)
+        self.milestones_frame = ctk.CTkFrame(self, fg_color=(colors["light"], colors["dark"]))
+        self.milestones_frame.place(relwidth=0.5, relheight=0.77, relx=0.5, rely=0.2, y=25)
+
+        # Secondary Frames for tracking_frame
+        self.bits_label_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
+        self.bits_label_frame.place(relwidth=0.25, relheight=0.5, relx=0, rely=0)
+        self.bits_label = ctk.CTkLabel(self.bits_label_frame, text="Bits Total", font=("", 18))
+        self.bits_label.pack(fill="both", expand=True)
+
+        self.bits_entry_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
+        self.bits_entry_frame.place(relwidth=0.25, relheight=0.5, relx=0, rely=0.5)
+        self.bits_entry = ctk.CTkEntry(self.bits_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=validate_cmd)
+        self.bits_entry.bind("<Return>", self.calculate_total)
+        self.bits_entry.pack(fill="both", expand=True, padx=10, pady=10)
+
+        self.subs_label_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
+        self.subs_label_frame.place(relwidth=0.25, relheight=0.5, relx=0.25, rely=0)
+        self.subs_label = ctk.CTkLabel(self.subs_label_frame, text="Subs Total", font=("", 18))
+        self.subs_label.pack(fill="both", expand=True)
+
+        self.subs_entry_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
+        self.subs_entry_frame.place(relwidth=0.25, relheight=0.5, relx=0.25, rely=0.5)
+        self.subs_entry = ctk.CTkEntry(self.subs_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=validate_cmd)
+        self.subs_entry.bind("<Return>", self.calculate_total)
+        self.subs_entry.pack(fill="both", expand=True, padx=10, pady=10)
+
+        self.donation_label_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
+        self.donation_label_frame.place(relwidth=0.25, relheight=0.5, relx=0.5, rely=0)
+        self.donation_label = ctk.CTkLabel(self.donation_label_frame, text="Donations Total", font=("", 18))
+        self.donation_label.pack(fill="both", expand=True)
+
+        self.donation_entry_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
+        self.donation_entry_frame.place(relwidth=0.25, relheight=0.5, relx=0.5, rely=0.5)
+        self.donation_entry = ctk.CTkEntry(self.donation_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=validate_cmd)
+        self.donation_entry.bind("<Return>", self.calculate_total)
+        self.donation_entry.pack(fill="both", expand=True, padx=10, pady=10)
+
+        self.total_label_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
+        self.total_label_frame.place(relwidth=0.25, relheight=0.5, relx=0.75, rely=0)
+        self.total_label = ctk.CTkLabel(self.total_label_frame, text="Total Value", font=("", 18))
+        self.total_label.pack(fill="both", expand=True)
+
+        self.total_value_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
+        self.total_value_frame.place(relwidth=0.25, relheight=0.5, relx=0.75, rely=0.5)
+        self.total_value = ctk.CTkLabel(self.total_value_frame, text="", font=("", 18))
+        self.total_value.pack(fill="both", expand=True)
+        
+    def calculate_total(self, event=None):
+        if self.bits_entry.get() != "" and self.subs_entry.get() != "" and self.donation_entry.get() != "":
+            bits = float(self.bits_entry.get())
+            subs = float(self.subs_entry.get())
+            donations = float(self.donation_entry.get())
+            bits_value = bits * settings["bits_to_currency"] / 100
+            subs_value = subs * settings["subs_to_currency"]
+            total_value = bits_value + subs_value + donations
+            self.total_value.configure(text=self.format_currency(total_value))
+    
     def change_mode(self, mode):
         ctk.set_appearance_mode(button_values[mode])
         settings.update({"appearance_mode": button_values[mode]})
@@ -144,7 +217,7 @@ class App(ctk.CTk):
             return True
         except ValueError:
             return False
-
+            
     def load_user_settings(self):
         global settings
         try:
@@ -186,6 +259,9 @@ class App(ctk.CTk):
     def save_user_settings(self):
         with open("user_settings.json", "w") as f:
             json.dump(settings, f, indent=4, sort_keys=True)
+
+    def validate_numeric(self, text):
+        return text.isdigit()
 
     def open_file_dialog(self):
         filetypes = ("JSON files", "*.json")
