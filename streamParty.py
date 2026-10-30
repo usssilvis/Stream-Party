@@ -8,6 +8,7 @@ from pathlib import Path
 from tkinterweb import HtmlFrame # https://tkinterweb.readthedocs.io/en/latest/
 
 # Create top bar menu
+## Possibly perform validation on bits and subs to currency inputs instead of generating a error popup
 ## Create popup to warn that the program must be restarted for color theme to take effect
 ### May need to destroy and recreate the app window to apply the new color theme without restarting the program
 ## Allow for saving of recurring goals and milestones
@@ -47,6 +48,15 @@ class DocToplevelWindow(ctk.CTkToplevel):
         self.minsize(800, 600)
         self.resizable(True, True)
 
+class EditorWindow(ctk.CTkToplevel):
+    def __init__(self, title):
+        super().__init__()
+        self.title(title)
+        self.geometry("800x600")
+        self.resizable(False, False)
+        self.transient(self.master)  # Set the parent window
+        self.grab_set()  # Make the window modal
+
 
 button_values = {
     "Light Mode": "light",
@@ -71,7 +81,8 @@ class App(ctk.CTk):
         self.minsize(800, 600)
         self.resizable(True, True)
 
-        self.full_list = form_list(goal_num=2, milestone_num=2)  # Initialize with 2 goals and 2 milestones
+        # self.full_list = form_list(goal_num=2, milestone_num=2)  # Initialize with 2 goals and 2 milestones
+        self.full_list = None
 
         menu_bar = CTkMenuBar.CTkMenuBar(self)
 
@@ -95,11 +106,14 @@ class App(ctk.CTk):
         help_button = menu_bar.add_cascade("Help", command=self.open_readme)
         self.docwindow = None
 
+        # Create a Goal Editor button - allows for editing of the goals
+        goal_editor_button = menu_bar.add_cascade("Goal Editor", command=self.goal_editor)
+
         # Create a Calculate Total button - calculates the total value of bits, subs, and donations given inputs and settings
         calculate_button = menu_bar.add_cascade("Calculate Total", command=self.calculate_total)
 
         # Register a method to be used as a validation command
-        validate_cmd = (self.register(self.validate_numeric), "%S")
+        self.validate_cmd = (self.register(self.validate_numeric), "%S")
 
         # Primary Frames
         self.tracking_frame = ctk.CTkFrame(self, fg_color=(colors["light"], colors["dark"]))
@@ -117,7 +131,7 @@ class App(ctk.CTk):
 
         self.bits_entry_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
         self.bits_entry_frame.place(relwidth=0.25, relheight=0.5, relx=0, rely=0.5)
-        self.bits_entry = ctk.CTkEntry(self.bits_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=validate_cmd)
+        self.bits_entry = ctk.CTkEntry(self.bits_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_cmd)
         self.bits_entry.bind("<Return>", self.calculate_total)
         self.bits_entry.pack(fill="both", expand=True, padx=10, pady=10)
 
@@ -128,7 +142,7 @@ class App(ctk.CTk):
 
         self.subs_entry_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
         self.subs_entry_frame.place(relwidth=0.25, relheight=0.5, relx=0.25, rely=0.5)
-        self.subs_entry = ctk.CTkEntry(self.subs_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=validate_cmd)
+        self.subs_entry = ctk.CTkEntry(self.subs_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_cmd)
         self.subs_entry.bind("<Return>", self.calculate_total)
         self.subs_entry.pack(fill="both", expand=True, padx=10, pady=10)
 
@@ -139,7 +153,7 @@ class App(ctk.CTk):
 
         self.donation_entry_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
         self.donation_entry_frame.place(relwidth=0.25, relheight=0.5, relx=0.5, rely=0.5)
-        self.donation_entry = ctk.CTkEntry(self.donation_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=validate_cmd)
+        self.donation_entry = ctk.CTkEntry(self.donation_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_cmd)
         self.donation_entry.bind("<Return>", self.calculate_total)
         self.donation_entry.pack(fill="both", expand=True, padx=10, pady=10)
 
@@ -153,6 +167,48 @@ class App(ctk.CTk):
         self.total_value = ctk.CTkLabel(self.total_value_frame, text="", font=("", 18))
         self.total_value.pack(fill="both", expand=True)
         
+    def goal_editor(self):
+        self.goal_editor_window = EditorWindow(title="Goal Editor")
+        self.goal_button_frame = ctk.CTkFrame(self.goal_editor_window, fg_color=(colors["light"], colors["dark"]))
+        self.goal_button_frame.place(relwidth=1, relheight=0.2, relx=0, rely=0)
+
+        self.goal_entry_frame = ctk.CTkFrame(self.goal_editor_window, fg_color=(colors["light"], colors["dark"]))
+        self.goal_entry_frame.place(relwidth=1, relheight=0.8, relx=0, rely=0.2)
+
+        not_editable_row = 0
+        not_editable_column = 0
+        header_row = ["ID", "Name", f"Value ({settings["currency_symbol"]})"]
+        col_widths = [50, 620, 100]
+
+        if self.full_list is None:
+            for c_idx in range(3):
+                entry = ctk.CTkEntry(self.goal_entry_frame, justify="center", width=col_widths[c_idx], takefocus=False)
+                entry.insert(0, header_row[c_idx])
+                entry.grid(row=0, column=c_idx, padx=5, pady=5)
+                entry.configure(state="disabled")
+
+        if self.full_list is not None:
+            for r_idx in range(len(self.full_list[0])+1):
+                for c_idx in range(3):
+                    is_editable = r_idx != not_editable_row and c_idx != not_editable_column
+                    entry = ctk.CTkEntry(self.goal_entry_frame, justify="center", width=col_widths[c_idx])
+                    if r_idx == not_editable_row:
+                        entry.insert(0, header_row[c_idx])
+                    else:
+                        if c_idx == not_editable_column:
+                            entry.insert(0, str(self.full_list[0][r_idx-1]["goal_id"]))
+                        elif c_idx == 1:
+                            entry.insert(0, self.full_list[0][r_idx-1]["goal_name"])
+                        elif c_idx == 2:
+                            entry.insert(0, self.full_list[0][r_idx-1]["goal_value"])
+                    entry.grid(row=r_idx, column=c_idx, padx=5, pady=5)
+                    if not is_editable:
+                        entry.configure(state="disabled", takefocus=False)
+                    else:
+                        entry.configure(takefocus=True)
+                    if c_idx == 2:
+                        entry.configure(validate="key", validatecommand=self.validate_cmd)
+    
     def calculate_total(self, event=None):
         if self.bits_entry.get() != "" and self.subs_entry.get() != "" and self.donation_entry.get() != "":
             bits = float(self.bits_entry.get())
