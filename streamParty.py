@@ -175,33 +175,56 @@ class App(ctk.CTk):
     def goal_editor(self):
         self.goal_editor_window = EditorWindow(title="Goal Editor")
         self.goal_button_frame = ctk.CTkFrame(self.goal_editor_window, fg_color=(colors["light"], colors["dark"]))
-        self.goal_button_frame.place(relwidth=1, relheight=0.2, relx=0, rely=0)
+        self.goal_button_frame.place(relwidth=1, relheight=0.15, relx=0, rely=0)
+
+        self.add_goal_button_frame = ctk.CTkFrame(self.goal_button_frame, fg_color=(colors["light"], colors["dark"]))
+        self.add_goal_button_frame.place(relwidth=0.2, relheight=1, relx=0.1, rely=0)
+        self.add_goal_button = ctk.CTkButton(self.add_goal_button_frame, text="Add Goal", command=self.add_goal)
+        self.add_goal_button.pack(fill="both", expand=True, padx=20, pady=20)
+
+        self.goal_delete_option_frame = ctk.CTkFrame(self.goal_button_frame, fg_color=(colors["light"], colors["dark"]))
+        self.goal_delete_option_frame.place(relwidth=0.2, relheight=1, relx=0.3, rely=0)
+        self.goal_delete_option_menu = ctk.CTkOptionMenu(self.goal_delete_option_frame, state="disabled", values=["ID"], anchor="center")
+        self.goal_delete_option_menu.pack(fill="both", expand=True, padx=20, pady=20)
+
+        self.del_goal_button_frame = ctk.CTkFrame(self.goal_button_frame, fg_color=(colors["light"], colors["dark"]))
+        self.del_goal_button_frame.place(relwidth=0.2, relheight=1, relx=0.5, rely=0)
+        self.del_goal_button = ctk.CTkButton(self.del_goal_button_frame, text="Delete Goal", command=self.delete_goal)
+        self.del_goal_button.pack(fill="both", expand=True, padx=20, pady=20)
+
+        self.save_goal_button_frame = ctk.CTkFrame(self.goal_button_frame, fg_color=(colors["light"], colors["dark"]))
+        self.save_goal_button_frame.place(relwidth=0.2, relheight=1, relx=0.7, rely=0)
+        self.save_goal_button = ctk.CTkButton(self.save_goal_button_frame, text="Save Goals", command=self.save_goals)
+        self.save_goal_button.pack(fill="both", expand=True, padx=20, pady=20)
 
         self.goal_entry_frame = ctk.CTkFrame(self.goal_editor_window, fg_color=(colors["light"], colors["dark"]))
-        self.goal_entry_frame.place(relwidth=1, relheight=0.8, relx=0, rely=0.2)
+        self.goal_entry_frame.place(relwidth=1, relheight=0.85, relx=0, rely=0.15)
 
         not_editable_row = 0
         not_editable_column = 0
         header_row = ["ID", "Name", f"Value ({settings["currency_symbol"]})"]
-        col_widths = [50, 620, 100]
+        self.col_widths = [50, 620, 100]
+        self.goal_entries = {}
+        self.goal_ids = ["ID"]
 
         if self.full_list is None:
             for c_idx in range(3):
-                entry = ctk.CTkEntry(self.goal_entry_frame, justify="center", width=col_widths[c_idx], takefocus=False)
+                entry = ctk.CTkEntry(self.goal_entry_frame, justify="center", width=self.col_widths[c_idx], takefocus=False)
                 entry.insert(0, header_row[c_idx])
                 entry.grid(row=0, column=c_idx, padx=5, pady=5)
                 entry.configure(state="disabled")
-
-        if self.full_list is not None:
+                self.goal_entries[(0, c_idx)] = entry
+        else:
             for r_idx in range(len(self.full_list[0])+1):
                 for c_idx in range(3):
                     is_editable = r_idx != not_editable_row and c_idx != not_editable_column
-                    entry = ctk.CTkEntry(self.goal_entry_frame, justify="center", width=col_widths[c_idx])
+                    entry = ctk.CTkEntry(self.goal_entry_frame, justify="center", width=self.col_widths[c_idx])
                     if r_idx == not_editable_row:
                         entry.insert(0, header_row[c_idx])
                     else:
                         if c_idx == not_editable_column:
                             entry.insert(0, str(self.full_list[0][r_idx-1]["goal_id"]))
+                            self.goal_ids.append(str(self.full_list[0][r_idx-1]["goal_id"]))
                         elif c_idx == 1:
                             entry.insert(0, self.full_list[0][r_idx-1]["goal_name"])
                         elif c_idx == 2:
@@ -213,6 +236,41 @@ class App(ctk.CTk):
                         entry.configure(takefocus=True)
                     if c_idx == 2:
                         entry.configure(validate="key", validatecommand=self.validate_cmd)
+                    self.goal_entries[(r_idx, c_idx)] = entry
+            self.goal_delete_option_menu.configure(state="enabled", values=self.goal_ids)
+
+    def add_goal(self):
+        max_id = 0
+        for key in self.goal_entries:
+            if key[0] > max_id:
+                max_id = key[0]
+        new_id = max_id + 1
+        for c_idx in range(3):
+            is_editable = c_idx != 0
+            entry = ctk.CTkEntry(self.goal_entry_frame, justify="center", width=self.col_widths[c_idx])
+            if c_idx == 0:
+                entry.insert(0, str(new_id))
+                self.goal_ids.append(str(new_id))
+            else:
+                entry.insert(0, "")
+            entry.grid(row=new_id, column=c_idx, padx=5, pady=5)
+            if not is_editable:
+                entry.configure(state="disabled", takefocus=False)
+            else:
+                entry.configure(takefocus=True)
+            if c_idx == 2:
+                entry.configure(validate="key", validatecommand=self.validate_cmd)
+            self.goal_entries[(new_id, c_idx)] = entry
+        if new_id == 10:
+            self.add_goal_button.configure(state="disabled")
+        self.goal_delete_option_menu.configure(state="enabled", values=self.goal_ids)
+
+
+    def delete_goal(self):
+        delete = None
+
+    def save_goals(self):
+        save = None
     
     def calculate_total(self, event=None):
         if self.bits_entry.get() != "" and self.subs_entry.get() != "" and self.donation_entry.get() != "":
