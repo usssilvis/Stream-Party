@@ -44,4 +44,10 @@ Other settings are also saved to user_settings.json, but these are the ones that
 
 The Help button opens this file as an HTML page in a new window. 
 
+### Calculate Total
+
+The Calculate Total button uses the entries for bits, subs, and donations on the main window and the currency symbol and conversion settings to calculate the total value of the bits, subs, and donations and display it on the main window. The total value can also be calculated by pressing Enter on any of the fields. The button/Enter will do nothing if any of the entries are empty.
+
+
+
 
