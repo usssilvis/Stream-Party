@@ -84,6 +84,11 @@ class App(ctk.CTk):
         # self.full_list = form_list(goal_num=2, milestone_num=2)  # Initialize with 2 goals and 2 milestones
         self.full_list = None
 
+        try:
+            self.full_list = open_goals_and_milestones(settings["last_opened_file"])
+        except:
+            self.full_list = None
+
         menu_bar = CTkMenuBar.CTkMenuBar(self)
 
         # Create the File menu - save and open goals and milestones
@@ -298,6 +303,8 @@ class App(ctk.CTk):
                     settings["subs_to_currency"] = 2.5  # Default conversion rate
                 if "directory" not in settings:
                     settings["directory"] = str(Path.cwd()) 
+                if "last_opened_file" not in settings:
+                    settings["last_opened_file"] = ""
             self.save_user_settings()  # Save settings to ensure defaults are written if they were missing
         except FileNotFoundError:
             # If the file doesn't exist, create it with default settings
@@ -307,7 +314,8 @@ class App(ctk.CTk):
                 "currency_symbol": "$",
                 "bits_to_currency": 1.0,
                 "subs_to_currency": 2.5,
-                "directory": str(Path.cwd())
+                "directory": str(Path.cwd()),
+                "last_opened_file": "",
             }
             settings = default_settings
             self.save_user_settings()
@@ -325,6 +333,7 @@ class App(ctk.CTk):
         filename = ctk.filedialog.askopenfilename(title="Open File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
         filepath_update = Path(filename).parent
         settings.update({"directory": str(filepath_update)})
+        settings.update({"last_opened_file": filename})
         self.save_user_settings()
         self.full_list = open_goals_and_milestones(filename)
         return
