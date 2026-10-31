@@ -31,8 +31,7 @@ def form_list(goal_num=1, milestone_num=1):
     full_list = [goal_list, milestone_list]
     return full_list
 
-def add_goal(full_list, name, value, reached_number, action_taken):
-    new_goal_id = max([goal["goal_id"] for goal in full_list[0]], default=0) + 1
+def add_goal(full_list, new_goal_id, name, value, reached_number, action_taken):
     new_goal = {
         "goal_id": new_goal_id,
         "goal_name": name,
@@ -43,8 +42,7 @@ def add_goal(full_list, name, value, reached_number, action_taken):
     full_list[0].append(new_goal)
     return full_list
 
-def add_milestone(full_list, name, value, progress, achieved):
-    new_milestone_id = max([milestone["milestone_id"] for milestone in full_list[1]], default=0) + 1
+def add_milestone(full_list, new_milestone_id, name, value, progress, achieved):
     new_milestone = {
         "milestone_id": new_milestone_id,
         "milestone_name": name,
@@ -63,6 +61,7 @@ def update_goal_list(full_list, goal_id, name, value, reached_number, action_tak
             goal["goal_reached_number"] = reached_number
             goal["goal_action_taken"] = action_taken
             break
+    return full_list
 
 def update_milestone_list(full_list, milestone_id, name, value, progress, achieved):
     for milestone in full_list[1]:
