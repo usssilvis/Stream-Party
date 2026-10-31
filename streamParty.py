@@ -555,6 +555,10 @@ class App(ctk.CTk):
             subs_value = subs * settings["subs_to_currency"]
             total_value = bits_value + subs_value + donations
             self.total_value.configure(text=self.format_currency(total_value))
+
+    def format_currency(self, amount):
+        symbol = settings["currency_symbol"]
+        return f"{symbol} {amount:,.2f}"
     
     def change_mode(self, mode):
         ctk.set_appearance_mode(button_values[mode])
@@ -701,11 +705,6 @@ class App(ctk.CTk):
             self.docwindow.deiconify()
             self.docwindow.lift()
             self.docwindow.focus()
-
-    def format_currency(self, amount):
-        symbol = settings["currency_symbol"]
-        return f"{symbol} {amount:,.2f}"
-
 
 app = App()
 app.mainloop()
