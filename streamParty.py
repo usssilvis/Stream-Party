@@ -120,6 +120,9 @@ class App(ctk.CTk):
         # Create a Goal Editor button - allows for editing of the goals
         goal_editor_button = menu_bar.add_cascade("Goal Editor", command=self.goal_editor)
 
+        # Create a Milestone Editor button - allows for editing of the milestones
+        milestone_editor_button = menu_bar.add_cascade("Milestone Editor", command=self.milestone_editor)
+
         # Create a Calculate Total button - calculates the total value of bits, subs, and donations given inputs and settings
         calculate_button = menu_bar.add_cascade("Calculate Total", command=self.calculate_total)
 
@@ -313,6 +316,7 @@ class App(ctk.CTk):
             row[0].insert(0, self.goal_ids[r_idx])
             row[0].configure(state="disabled")
             r_idx += 1
+        self.add_goal_button.configure(state="normal")
 
     def save_goals(self):
         first_row = 0
@@ -336,6 +340,166 @@ class App(ctk.CTk):
         for goal in self.full_list[0]:
             if str(goal["goal_id"]) not in self.goal_ids:
                 self.full_list = delete_goal(self.full_list, goal["goal_id"])
+
+    def milestone_editor(self):
+        self.milestone_editor_window = EditorWindow(title="Milestone Editor")
+        self.milestone_button_frame = ctk.CTkFrame(self.milestone_editor_window, fg_color=(colors["light"], colors["dark"]))
+        self.milestone_button_frame.place(relwidth=1, relheight=0.15, relx=0, rely=0)
+
+        self.add_milestone_button_frame = ctk.CTkFrame(self.milestone_button_frame, fg_color=(colors["light"], colors["dark"]))
+        self.add_milestone_button_frame.place(relwidth=0.2, relheight=1, relx=0.1, rely=0)
+        self.add_milestone_button = ctk.CTkButton(self.add_milestone_button_frame, text="Add Milestone", command=self.add_milestone)
+        self.add_milestone_button.pack(fill="both", expand=True, padx=20, pady=20)
+
+        self.milestone_delete_option_frame = ctk.CTkFrame(self.milestone_button_frame, fg_color=(colors["light"], colors["dark"]))
+        self.milestone_delete_option_frame.place(relwidth=0.2, relheight=1, relx=0.3, rely=0)
+        self.milestone_delete_option_menu = ctk.CTkOptionMenu(self.milestone_delete_option_frame, state="disabled", values=["ID"], anchor="center")
+        self.milestone_delete_option_menu.pack(fill="both", expand=True, padx=20, pady=20)
+
+        self.del_milestone_button_frame = ctk.CTkFrame(self.milestone_button_frame, fg_color=(colors["light"], colors["dark"]))
+        self.del_milestone_button_frame.place(relwidth=0.2, relheight=1, relx=0.5, rely=0)
+        self.del_milestone_button = ctk.CTkButton(self.del_milestone_button_frame, text="Delete Milestone", command=self.delete_milestone)
+        self.del_milestone_button.pack(fill="both", expand=True, padx=20, pady=20)
+
+        self.save_milestone_button_frame = ctk.CTkFrame(self.milestone_button_frame, fg_color=(colors["light"], colors["dark"]))
+        self.save_milestone_button_frame.place(relwidth=0.2, relheight=1, relx=0.7, rely=0)
+        self.save_milestone_button = ctk.CTkButton(self.save_milestone_button_frame, text="Save Milestones", command=self.save_milestones)
+        self.save_milestone_button.pack(fill="both", expand=True, padx=20, pady=20)
+
+        self.milestone_entry_frame = ctk.CTkFrame(self.milestone_editor_window, fg_color=(colors["light"], colors["dark"]))
+        self.milestone_entry_frame.place(relwidth=1, relheight=0.85, relx=0, rely=0.15)
+
+        not_editable_row = 0
+        not_editable_column = 0
+        header_row = ["ID", "Name", f"Value ({settings["currency_symbol"]})"]
+        self.col_widths = [50, 620, 100]
+        self.milestone_entries = []
+        self.milestone_ids = ["ID"]
+
+        if self.full_list is None:
+            row_values = []
+            for c_idx in range(3):
+                entry = ctk.CTkEntry(self.milestone_entry_frame, justify="center", width=self.col_widths[c_idx], takefocus=False)
+                entry.insert(0, header_row[c_idx])
+                entry.grid(row=0, column=c_idx, padx=5, pady=5)
+                entry.configure(state="disabled")
+                row_values.append(entry)
+            self.milestone_entries.append(row_values)
+        else:
+            for r_idx in range(len(self.full_list[1])+1):
+                row_values = []
+                for c_idx in range(3):
+                    is_editable = r_idx != not_editable_row and c_idx != not_editable_column
+                    entry = ctk.CTkEntry(self.milestone_entry_frame, justify="center", width=self.col_widths[c_idx])
+                    if r_idx == not_editable_row:
+                        entry.insert(0, header_row[c_idx])
+                    else:
+                        if c_idx == not_editable_column:
+                            entry.insert(0, str(self.full_list[1][r_idx-1]["milestone_id"]))
+                            self.milestone_ids.append(str(self.full_list[1][r_idx-1]["milestone_id"]))
+                        elif c_idx == 1:
+                            entry.insert(0, self.full_list[1][r_idx-1]["milestone_name"])
+                        elif c_idx == 2:
+                            entry.insert(0, self.full_list[1][r_idx-1]["milestone_value"])
+                    entry.grid(row=r_idx, column=c_idx, padx=5, pady=5)
+                    if not is_editable:
+                        entry.configure(state="disabled", takefocus=False)
+                    else:
+                        entry.configure(takefocus=True)
+                    if c_idx == 2:
+                        entry.configure(validate="key", validatecommand=self.validate_cmd)
+                    row_values.append(entry)
+                self.milestone_entries.append(row_values)
+            self.milestone_delete_option_menu.configure(state="enabled", values=self.milestone_ids)
+
+    def add_milestone(self):
+        max_id = 0
+        for value in self.milestone_ids:
+            if value == "ID":
+                continue
+            elif int(value) > max_id:
+                max_id = int(value)
+        new_id = max_id + 1
+        row_values = []
+        for c_idx in range(3):
+            is_editable = c_idx != 0
+            entry = ctk.CTkEntry(self.milestone_entry_frame, justify="center", width=self.col_widths[c_idx])
+            if c_idx == 0:
+                entry.insert(0, str(new_id))
+                self.milestone_ids.append(str(new_id))
+            else:
+                entry.insert(0, "")
+            entry.grid(row=new_id, column=c_idx, padx=5, pady=5)
+            if not is_editable:
+                entry.configure(state="disabled", takefocus=False)
+            else:
+                entry.configure(takefocus=True)
+            if c_idx == 2:
+                entry.configure(validate="key", validatecommand=self.validate_cmd)
+            row_values.append(entry)
+        self.milestone_entries.append(row_values)
+        if new_id == 10:
+            self.add_milestone_button.configure(state="disabled")
+        self.milestone_delete_option_menu.configure(state="enabled", values=self.milestone_ids)
+
+    def delete_milestone(self):
+        milestone = self.milestone_delete_option_menu.get()
+        if milestone == "ID":
+            error_window = ErrorToplevelWindow(title="Invalid Input", text="Select a valid milestone ID")
+            return
+        milestone = int(milestone)
+        self.milestone_ids.pop(milestone)
+        min_milestone = 1
+        for i in range(len(self.milestone_ids)):
+            if self.milestone_ids[i] == "ID":
+                continue
+            elif int(self.milestone_ids[i]) == min_milestone:
+                min_milestone += 1
+            else:
+                self.milestone_ids[i] = str(min_milestone)
+                min_milestone += 1
+        if len(self.milestone_ids) == 1:
+            self.milestone_delete_option_menu.configure(state="disabled", values=self.milestone_ids)
+            self.milestone_delete_option_menu.set("ID")
+        else:
+            self.milestone_delete_option_menu.configure(state="enabled", values=self.milestone_ids)
+            self.milestone_delete_option_menu.set(self.milestone_ids[1])
+        widgets = self.milestone_entries[milestone]
+        for c_idx in range(3):
+            widgets[c_idx].grid_forget()
+            widgets[c_idx].destroy()
+        self.milestone_entries.pop(milestone)
+        r_idx = 0
+        for row in self.milestone_entries:
+            row[0].configure(state="normal")
+            row[0].delete(0, ctk.END)
+            row[0].insert(0, self.milestone_ids[r_idx])
+            row[0].configure(state="disabled")
+            r_idx += 1
+        self.add_milestone_button.configure(state="normal")
+
+    def save_milestones(self):
+        first_row = 0
+        for id in self.milestone_entries:
+            if first_row == 0: # First row is header data, skip
+                first_row += 1
+                continue
+            milestone_id = int(id[0].get())
+            milestone_name = id[1].get()
+            milestone_value = int(id[2].get())
+            milestone_id_found = False
+            for milestone in self.full_list[1]:
+                if milestone["milestone_id"] == milestone_id:
+                    milestone_id_found = True
+                    milestone_progress = milestone["milestone_progress"]
+                    milestone_achieved = milestone["milestone_achieved"]
+            if milestone_id_found:
+                self.full_list = update_milestone_list(self.full_list, int(milestone_id), milestone_name, milestone_value, milestone_progress, milestone_achieved)
+            else:
+                self.full_list = add_milestone(self.full_list, milestone_id, milestone_name, milestone_value, 0, False)
+        for milestone in self.full_list[1]:
+            if str(milestone["milestone_id"]) not in self.milestone_ids:
+                self.full_list = delete_milestone(self.full_list, milestone["milestone_id"])
     
     def calculate_total(self, event=None):
         if self.bits_entry.get() != "" and self.subs_entry.get() != "" and self.donation_entry.get() != "":
