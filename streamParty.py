@@ -13,15 +13,11 @@ from tkinterweb import HtmlFrame # https://tkinterweb.readthedocs.io/en/latest/
 # Instead, I borrowed certain frameworks and implemented the code myself in my own style.
 
 # Create top bar menu
-## Possibly perform validation on bits and subs to currency inputs instead of generating a error popup
 ## Create popup to warn that the program must be restarted for color theme to take effect
 ### May need to destroy and recreate the app window to apply the new color theme without restarting the program
-## Allow for saving of recurring goals and milestones
 ### Show indication when list in internal memory is not saved to file
-## Create window for creating new goals and milestones
 # Main window for displaying goals and milestones
 ## Sliders/numeric values for progress tracking - easy to update
-## Consider a debounce on updates to bits/subs/donations values, or only consider positive deltas, or use a button to force update
 ## Function to update values should loop through goals and milestones
 ## Save bits, subs, donations, and other session metadata to the full_list
 ## If no goals or milestones, display a sample set of goals and milestones to get started
@@ -62,6 +58,44 @@ class EditorWindow(ctk.CTkToplevel):
         self.transient(self.master)  # Set the parent window
         self.grab_set()  # Make the window modal
 
+class DialogWindow(ctk.CTkToplevel): # virtually identical to ctk.CTkInputDialog, I just wanted to be able to validate the input to the entry
+    def __init__(self, title, text, validate, validatecommand):
+        super().__init__()
+        self.title(title)
+        self.lift()  # lift window on top
+        self.attributes("-topmost", True)  # stay on top
+        self.protocol("WM_DELETE_WINDOW", self._on_closing)
+        self.resizable(False, False)
+        self.grab_set()  # make other windows not clickable
+        self._user_input = None
+        self._label = ctk.CTkLabel(master=self, width=300, wraplength=300, fg_color="transparent", text=text,)
+        self._label.grid(row=0, column=0, columnspan=2, padx=20, pady=20, sticky="ew")
+        self._entry = ctk.CTkEntry(master=self, width=230, validate=validate, validatecommand=validatecommand)
+        self._entry.grid(row=1, column=0, columnspan=2, padx=20, pady=(0, 20), sticky="ew")
+        self._ok_button = ctk.CTkButton(master=self, width=100,border_width=0, text='Ok', command=self._ok_event)
+        self._ok_button.grid(row=2, column=0, columnspan=1, padx=(20, 10), pady=(0, 20), sticky="ew")
+        self._cancel_button = ctk.CTkButton(master=self, width=100, border_width=0, text='Cancel', command=self._cancel_event)
+        self._cancel_button.grid(row=2, column=1, columnspan=1, padx=(10, 20), pady=(0, 20), sticky="ew")
+        self.after(150, lambda: self._entry.focus())  # set focus to entry with slight delay, otherwise it won't work
+        self._entry.bind("<Return>", self._ok_event)
+
+    def _ok_event(self, event=None):
+            self._user_input = self._entry.get()
+            self.grab_release()
+            self.destroy()
+    
+    def _on_closing(self):
+        self.grab_release()
+        self.destroy()
+
+    def _cancel_event(self):
+        self.grab_release()
+        self.destroy()
+
+    def get_input(self):
+        self.master.wait_window(self)
+        return self._user_input
+    
 
 button_values = {
     "Light Mode": "light",
@@ -126,8 +160,9 @@ class App(ctk.CTk):
         # Create a Calculate Total button - calculates the total value of bits, subs, and donations given inputs and settings
         calculate_button = menu_bar.add_cascade("Calculate Total", command=self.calculate_total)
 
-        # Register a method to be used as a validation command
-        self.validate_cmd = (self.register(self.validate_numeric), "%S")
+        # Register methods to be used as validation commands
+        self.validate_int_cmd = (self.register(self.validate_int), "%S")
+        self.validate_float_cmd = (self.register(self.validate_float), "%S")
 
         # Primary Frames
         self.tracking_frame = ctk.CTkFrame(self, fg_color=(colors["light"], colors["dark"]))
@@ -145,7 +180,7 @@ class App(ctk.CTk):
 
         self.bits_entry_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
         self.bits_entry_frame.place(relwidth=0.25, relheight=0.5, relx=0, rely=0.5)
-        self.bits_entry = ctk.CTkEntry(self.bits_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_cmd)
+        self.bits_entry = ctk.CTkEntry(self.bits_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_int_cmd)
         self.bits_entry.bind("<Return>", self.calculate_total)
         self.bits_entry.pack(fill="both", expand=True, padx=10, pady=10)
 
@@ -156,7 +191,7 @@ class App(ctk.CTk):
 
         self.subs_entry_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
         self.subs_entry_frame.place(relwidth=0.25, relheight=0.5, relx=0.25, rely=0.5)
-        self.subs_entry = ctk.CTkEntry(self.subs_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_cmd)
+        self.subs_entry = ctk.CTkEntry(self.subs_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_int_cmd)
         self.subs_entry.bind("<Return>", self.calculate_total)
         self.subs_entry.pack(fill="both", expand=True, padx=10, pady=10)
 
@@ -167,7 +202,7 @@ class App(ctk.CTk):
 
         self.donation_entry_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
         self.donation_entry_frame.place(relwidth=0.25, relheight=0.5, relx=0.5, rely=0.5)
-        self.donation_entry = ctk.CTkEntry(self.donation_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_cmd)
+        self.donation_entry = ctk.CTkEntry(self.donation_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_int_cmd)
         self.donation_entry.bind("<Return>", self.calculate_total)
         self.donation_entry.pack(fill="both", expand=True, padx=10, pady=10)
 
@@ -247,7 +282,7 @@ class App(ctk.CTk):
                     else:
                         entry.configure(takefocus=True)
                     if c_idx == 2:
-                        entry.configure(validate="key", validatecommand=self.validate_cmd)
+                        entry.configure(validate="key", validatecommand=self.validate_int_cmd)
                     row_values.append(entry)
                 self.goal_entries.append(row_values)
             self.goal_delete_option_menu.configure(state="enabled", values=self.goal_ids)
@@ -275,7 +310,7 @@ class App(ctk.CTk):
             else:
                 entry.configure(takefocus=True)
             if c_idx == 2:
-                entry.configure(validate="key", validatecommand=self.validate_cmd)
+                entry.configure(validate="key", validatecommand=self.validate_int_cmd)
             row_values.append(entry)
         self.goal_entries.append(row_values)
         if new_id == 10:
@@ -412,7 +447,7 @@ class App(ctk.CTk):
                     else:
                         entry.configure(takefocus=True)
                     if c_idx == 2:
-                        entry.configure(validate="key", validatecommand=self.validate_cmd)
+                        entry.configure(validate="key", validatecommand=self.validate_int_cmd)
                     row_values.append(entry)
                 self.milestone_entries.append(row_values)
             self.milestone_delete_option_menu.configure(state="enabled", values=self.milestone_ids)
@@ -440,7 +475,7 @@ class App(ctk.CTk):
             else:
                 entry.configure(takefocus=True)
             if c_idx == 2:
-                entry.configure(validate="key", validatecommand=self.validate_cmd)
+                entry.configure(validate="key", validatecommand=self.validate_int_cmd)
             row_values.append(entry)
         self.milestone_entries.append(row_values)
         if new_id == 10:
@@ -548,33 +583,22 @@ class App(ctk.CTk):
         self.subs_input.configure(text=f"Set Subscriptions to {settings['currency_symbol']} Conversion")
 
     def set_bits_conversion(self):
-        bits_window = ctk.CTkInputDialog(title=f"Bits to {settings['currency_symbol']} Conversion", text="Enter the value of 100 bits.")
+        bits_window = DialogWindow(title=f"Bits to {settings['currency_symbol']} Conversion", text="Enter the value of 100 bits.", validate="key", validatecommand=self.validate_float_cmd)
         bits_value = bits_window.get_input()
-        if self.valid_input(bits_value):
-            settings.update({"bits_to_currency": float(bits_value.strip())})
+        if bits_value != "":
+            settings.update({"bits_to_currency": float(bits_value)})
             self.save_user_settings()
         else:
-            error_window = ErrorToplevelWindow(title="Invalid Input", text="Please enter a valid number \nfor the conversion rate.")
+            error_window = ErrorToplevelWindow(title="Invalid Input", text="Input not provided, value not changed.")
 
     def set_subs_conversion(self):
-        subs_window = ctk.CTkInputDialog(title=f"Subscriptions to {settings['currency_symbol']} Conversion", text="Enter the value of 1 subscription.")
+        subs_window = DialogWindow(title=f"Subscriptions to {settings['currency_symbol']} Conversion", text="Enter the value of 1 subscription.", validate="key", validatecommand=self.validate_float_cmd)
         subs_value = subs_window.get_input()
-        if self.valid_input(subs_value):
-            settings.update({"subs_to_currency": float(subs_value.strip())})
+        if subs_value != "":
+            settings.update({"subs_to_currency": float(subs_value)})
             self.save_user_settings()
         else:
-            error_window = ErrorToplevelWindow(title="Invalid Input", text="Please enter a valid number \nfor the conversion rate.")
-
-    def valid_input(self, input_str):
-        if input_str is None or input_str.strip() == "":
-            return False
-        try:
-            x = float(input_str.strip())
-            if x < 0:
-                return False
-            return True
-        except ValueError:
-            return False
+            error_window = ErrorToplevelWindow(title="Invalid Input", text="Input not provided, value not changed.")
             
     def load_user_settings(self):
         global settings
@@ -621,8 +645,11 @@ class App(ctk.CTk):
         with open("user_settings.json", "w") as f:
             json.dump(settings, f, indent=4, sort_keys=True)
 
-    def validate_numeric(self, text):
-        return text.isdigit()
+    def validate_int(self, text): # only numbers 0 through 9
+        return text.isdecimal()
+
+    def validate_float(self, text): # numbers 0 through 9 or a decimal point 
+        return text == "." or text.isdecimal()
 
     def new_file(self):
         self.full_list = None
