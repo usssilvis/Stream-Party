@@ -94,6 +94,7 @@ class App(ctk.CTk):
         # Create the File menu - save and open goals and milestones
         file_button = menu_bar.add_cascade("File")
         file_dropdown = CTkMenuBar.CustomDropdownMenu(widget=file_button)
+        file_dropdown.add_option("New File", command=self.new_file)
         file_dropdown.add_option("Open", command=self.open_file_dialog)
         file_dropdown.add_option("Save", command=self.saveas_file_dialog)
 
@@ -204,18 +205,21 @@ class App(ctk.CTk):
         not_editable_column = 0
         header_row = ["ID", "Name", f"Value ({settings["currency_symbol"]})"]
         self.col_widths = [50, 620, 100]
-        self.goal_entries = {}
+        self.goal_entries = []
         self.goal_ids = ["ID"]
 
         if self.full_list is None:
+            row_values = []
             for c_idx in range(3):
                 entry = ctk.CTkEntry(self.goal_entry_frame, justify="center", width=self.col_widths[c_idx], takefocus=False)
                 entry.insert(0, header_row[c_idx])
                 entry.grid(row=0, column=c_idx, padx=5, pady=5)
                 entry.configure(state="disabled")
-                self.goal_entries[(0, c_idx)] = entry
+                row_values.append(entry)
+            self.goal_entries.append(row_values)
         else:
             for r_idx in range(len(self.full_list[0])+1):
+                row_values = []
                 for c_idx in range(3):
                     is_editable = r_idx != not_editable_row and c_idx != not_editable_column
                     entry = ctk.CTkEntry(self.goal_entry_frame, justify="center", width=self.col_widths[c_idx])
@@ -236,15 +240,19 @@ class App(ctk.CTk):
                         entry.configure(takefocus=True)
                     if c_idx == 2:
                         entry.configure(validate="key", validatecommand=self.validate_cmd)
-                    self.goal_entries[(r_idx, c_idx)] = entry
+                    row_values.append(entry)
+                self.goal_entries.append(row_values)
             self.goal_delete_option_menu.configure(state="enabled", values=self.goal_ids)
 
     def add_goal(self):
         max_id = 0
-        for key in self.goal_entries:
-            if key[0] > max_id:
-                max_id = key[0]
+        for value in self.goal_ids:
+            if value == "ID":
+                continue
+            elif int(value) > max_id:
+                max_id = int(value)
         new_id = max_id + 1
+        row_values = []
         for c_idx in range(3):
             is_editable = c_idx != 0
             entry = ctk.CTkEntry(self.goal_entry_frame, justify="center", width=self.col_widths[c_idx])
@@ -260,7 +268,8 @@ class App(ctk.CTk):
                 entry.configure(takefocus=True)
             if c_idx == 2:
                 entry.configure(validate="key", validatecommand=self.validate_cmd)
-            self.goal_entries[(new_id, c_idx)] = entry
+            row_values.append(entry)
+        self.goal_entries.append(row_values)
         if new_id == 10:
             self.add_goal_button.configure(state="disabled")
         self.goal_delete_option_menu.configure(state="enabled", values=self.goal_ids)
@@ -384,6 +393,9 @@ class App(ctk.CTk):
 
     def validate_numeric(self, text):
         return text.isdigit()
+
+    def new_file(self):
+        self.full_list = None
 
     def open_file_dialog(self):
         filetypes = ("JSON files", "*.json")
