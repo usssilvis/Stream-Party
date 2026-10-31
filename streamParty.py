@@ -316,7 +316,12 @@ class App(ctk.CTk):
             row[0].insert(0, self.goal_ids[r_idx])
             row[0].configure(state="disabled")
             r_idx += 1
+            for c_idx in range(3):
+                row[c_idx].grid_forget()
         self.add_goal_button.configure(state="normal")
+        for r_idx in range(len(self.goal_entries)):
+            for c_idx in range(3):
+                self.goal_entries[r_idx][c_idx].grid(row=r_idx, column=c_idx, padx=5, pady=5)
 
     def save_goals(self):
         first_row = 0
@@ -476,7 +481,12 @@ class App(ctk.CTk):
             row[0].insert(0, self.milestone_ids[r_idx])
             row[0].configure(state="disabled")
             r_idx += 1
+            for c_idx in range(3):
+                row[c_idx].grid_forget()
         self.add_milestone_button.configure(state="normal")
+        for r_idx in range(len(self.milestone_entries)):
+            for c_idx in range(3):
+                self.milestone_entries[r_idx][c_idx].grid(row=r_idx, column=c_idx, padx=5, pady=5)
 
     def save_milestones(self):
         first_row = 0
