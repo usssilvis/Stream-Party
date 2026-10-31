@@ -320,12 +320,12 @@ class App(ctk.CTk):
             if first_row == 0: # First row is header data, skip
                 first_row += 1
                 continue
-            goal_id = id[0].get()
+            goal_id = int(id[0].get())
             goal_name = id[1].get()
-            goal_value = id[2].get()
+            goal_value = int(id[2].get())
             goal_id_found = False
             for goal in self.full_list[0]:
-                if goal["goal_id"] == int(goal_id):
+                if goal["goal_id"] == goal_id:
                     goal_id_found = True
                     goal_reached_number = goal["goal_reached_number"]
                     goal_action_taken = goal["goal_action_taken"]
@@ -333,6 +333,9 @@ class App(ctk.CTk):
                 self.full_list = update_goal_list(self.full_list, int(goal_id), goal_name, goal_value, goal_reached_number, goal_action_taken)
             else:
                 self.full_list = add_goal(self.full_list, goal_id, goal_name, goal_value, 0, 0)
+        for goal in self.full_list[0]:
+            if str(goal["goal_id"]) not in self.goal_ids:
+                self.full_list = delete_goal(self.full_list, goal["goal_id"])
     
     def calculate_total(self, event=None):
         if self.bits_entry.get() != "" and self.subs_entry.get() != "" and self.donation_entry.get() != "":
