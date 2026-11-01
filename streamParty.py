@@ -106,8 +106,10 @@ button_values = {
 }
 
 colors = {
+    # colors for frames
     "dark": "#242424",
     "light": "#ebebeb",
+    # colors for buttons and progress bars
     "blue-dark": "#1f6aa5",
     "blue-light": "#3b8ed0",
     "green-dark": "#2fa572",
@@ -115,7 +117,14 @@ colors = {
     "dark-blue-dark": "#1f538d",
     "dark-blue-light": "#3a7ebf",
     "progress-bar-dark": "#4a4d50",
-    "progress-bar-light": "#939ba2"
+    "progress-bar-light": "#939ba2",
+    # colors for buttons on hover
+    "hover-button-blue-dark": "#144870",
+    "hover-button-blue-light": "#36719f",
+    "hover-button-green-dark": "#106a43",
+    "hover-button-green-light": "#0c955a",
+    "hover-button-dark-blue-dark": "#14375e",
+    "hover-button-dark-blue-light": "#325882"
 }
 
 class App(ctk.CTk):
@@ -139,15 +148,15 @@ class App(ctk.CTk):
         menu_bar = CTkMenuBar.CTkMenuBar(self)
 
         # Create the File menu - save and open goals and milestones
-        file_button = menu_bar.add_cascade("File")
-        file_dropdown = CTkMenuBar.CustomDropdownMenu(widget=file_button)
+        self.file_button = menu_bar.add_cascade("File")
+        file_dropdown = CTkMenuBar.CustomDropdownMenu(widget=self.file_button)
         file_dropdown.add_option("New File", command=self.new_file)
         file_dropdown.add_option("Open", command=self.open_file_dialog)
         file_dropdown.add_option("Save", command=self.saveas_file_dialog)
 
         # Create the Settings menu - settings are saved to user_settings.json and applied on app restart
-        settings_button = menu_bar.add_cascade("Settings")
-        settings_dropdown = CTkMenuBar.CustomDropdownMenu(widget=settings_button)
+        self.settings_button = menu_bar.add_cascade("Settings")
+        settings_dropdown = CTkMenuBar.CustomDropdownMenu(widget=self.settings_button)
         mode_submenu = MenuDropdown(widget=settings_dropdown, name="Appearance Mode", options=["Light Mode", "Dark Mode"], method=self.change_mode)
         theme_submenu = MenuDropdown(widget=settings_dropdown, name="Color Theme", options=["Blue", "Green", "Dark Blue"], method=self.change_color_theme)
         currency_submenu = MenuDropdown(widget=settings_dropdown, name="Currency Symbol", options=["$", "€", "£"], method=self.change_currency_symbol)
@@ -156,17 +165,17 @@ class App(ctk.CTk):
         self.subs_input = settings_dropdown.add_option(f"Set Subscriptions to {settings['currency_symbol']} Conversion", command=self.set_subs_conversion)
 
         # Create a Help button - opens README.md
-        help_button = menu_bar.add_cascade("Help", command=self.open_readme)
+        self.help_button = menu_bar.add_cascade("Help", command=self.open_readme)
         self.docwindow = None
 
         # Create a Goal Editor button - allows for editing of the goals
-        goal_editor_button = menu_bar.add_cascade("Goal Editor", command=self.goal_editor)
+        self.goal_editor_button = menu_bar.add_cascade("Goal Editor", command=self.goal_editor)
 
         # Create a Milestone Editor button - allows for editing of the milestones
-        milestone_editor_button = menu_bar.add_cascade("Milestone Editor", command=self.milestone_editor)
+        self.milestone_editor_button = menu_bar.add_cascade("Milestone Editor", command=self.milestone_editor)
 
         # Create a Calculate Total button - calculates the total value of bits, subs, and donations given inputs and settings
-        calculate_button = menu_bar.add_cascade("Calculate Total", command=self.calculate_total)
+        self.calculate_button = menu_bar.add_cascade("Calculate Total", command=self.calculate_total)
 
         # Register methods to be used as validation commands
         self.validate_int_cmd = (self.register(self.validate_int), "%S")
@@ -287,12 +296,6 @@ class App(ctk.CTk):
             return
         else:
             row = 0
-            if settings["color_theme"] == "blue":
-                progress_color = (colors["blue-light"], colors["blue-dark"])
-            elif settings["color_theme"] == "green":
-                progress_color = (colors["green-light"], colors["green-dark"])
-            elif settings["color_theme"] == "dark-blue":
-                progress_color = (colors["dark-blue-light"], colors["dark-blue-dark"])
             for milestone in self.full_list[1]:
                 progress = self.determine_milestone_progress(milestone["milestone_value"], total_value)
                 if progress == 0:
@@ -300,11 +303,11 @@ class App(ctk.CTk):
                     self.milestone_window_widgets[row][1].set(progress)
                     self.milestone_window_widgets[row][2].configure(text_color=("black", "white"))
                 elif progress == 1:
-                    self.milestone_window_widgets[row][1].configure(progress_color=progress_color)
+                    self.milestone_window_widgets[row][1].configure(progress_color=self.button_progress_colors)
                     self.milestone_window_widgets[row][1].set(progress)
                     self.milestone_window_widgets[row][2].configure(text_color=(colors["green-dark"], colors["green-light"]))
                 else:
-                    self.milestone_window_widgets[row][1].configure(progress_color=progress_color)
+                    self.milestone_window_widgets[row][1].configure(progress_color=self.button_progress_colors)
                     self.milestone_window_widgets[row][1].set(progress)
                     self.milestone_window_widgets[row][2].configure(text_color=("black", "white"))
                 row += 1
@@ -316,22 +319,22 @@ class App(ctk.CTk):
 
         self.add_goal_button_frame = ctk.CTkFrame(self.goal_button_frame, fg_color=(colors["light"], colors["dark"]))
         self.add_goal_button_frame.place(relwidth=0.2, relheight=1, relx=0.1, rely=0)
-        self.add_goal_button = ctk.CTkButton(self.add_goal_button_frame, text="Add Goal", command=self.add_goal)
+        self.add_goal_button = ctk.CTkButton(self.add_goal_button_frame, text="Add Goal", command=self.add_goal, fg_color=self.button_progress_colors, hover_color=self.button_hover_colors)
         self.add_goal_button.pack(fill="both", expand=True, padx=20, pady=20)
 
         self.goal_delete_option_frame = ctk.CTkFrame(self.goal_button_frame, fg_color=(colors["light"], colors["dark"]))
         self.goal_delete_option_frame.place(relwidth=0.2, relheight=1, relx=0.3, rely=0)
-        self.goal_delete_option_menu = ctk.CTkOptionMenu(self.goal_delete_option_frame, state="disabled", values=["ID"], anchor="center")
+        self.goal_delete_option_menu = ctk.CTkOptionMenu(self.goal_delete_option_frame, state="disabled", values=["ID"], anchor="center", fg_color=self.button_progress_colors, button_color=self.button_hover_colors)
         self.goal_delete_option_menu.pack(fill="both", expand=True, padx=20, pady=20)
 
         self.del_goal_button_frame = ctk.CTkFrame(self.goal_button_frame, fg_color=(colors["light"], colors["dark"]))
         self.del_goal_button_frame.place(relwidth=0.2, relheight=1, relx=0.5, rely=0)
-        self.del_goal_button = ctk.CTkButton(self.del_goal_button_frame, text="Delete Goal", command=self.delete_goal)
+        self.del_goal_button = ctk.CTkButton(self.del_goal_button_frame, text="Delete Goal", command=self.delete_goal, fg_color=self.button_progress_colors, hover_color=self.button_hover_colors)
         self.del_goal_button.pack(fill="both", expand=True, padx=20, pady=20)
 
         self.save_goal_button_frame = ctk.CTkFrame(self.goal_button_frame, fg_color=(colors["light"], colors["dark"]))
         self.save_goal_button_frame.place(relwidth=0.2, relheight=1, relx=0.7, rely=0)
-        self.save_goal_button = ctk.CTkButton(self.save_goal_button_frame, text="Save Goals", command=self.save_goals)
+        self.save_goal_button = ctk.CTkButton(self.save_goal_button_frame, text="Save Goals", command=self.save_goals, fg_color=self.button_progress_colors, hover_color=self.button_hover_colors)
         self.save_goal_button.pack(fill="both", expand=True, padx=20, pady=20)
 
         self.goal_entry_frame = ctk.CTkFrame(self.goal_editor_window, fg_color=(colors["light"], colors["dark"]))
@@ -481,22 +484,22 @@ class App(ctk.CTk):
 
         self.add_milestone_button_frame = ctk.CTkFrame(self.milestone_button_frame, fg_color=(colors["light"], colors["dark"]))
         self.add_milestone_button_frame.place(relwidth=0.2, relheight=1, relx=0.1, rely=0)
-        self.add_milestone_button = ctk.CTkButton(self.add_milestone_button_frame, text="Add Milestone", command=self.add_milestone)
+        self.add_milestone_button = ctk.CTkButton(self.add_milestone_button_frame, text="Add Milestone", command=self.add_milestone, fg_color=self.button_progress_colors, hover_color=self.button_hover_colors)
         self.add_milestone_button.pack(fill="both", expand=True, padx=20, pady=20)
 
         self.milestone_delete_option_frame = ctk.CTkFrame(self.milestone_button_frame, fg_color=(colors["light"], colors["dark"]))
         self.milestone_delete_option_frame.place(relwidth=0.2, relheight=1, relx=0.3, rely=0)
-        self.milestone_delete_option_menu = ctk.CTkOptionMenu(self.milestone_delete_option_frame, state="disabled", values=["ID"], anchor="center")
+        self.milestone_delete_option_menu = ctk.CTkOptionMenu(self.milestone_delete_option_frame, state="disabled", values=["ID"], anchor="center", fg_color=self.button_progress_colors, button_color=self.button_hover_colors)
         self.milestone_delete_option_menu.pack(fill="both", expand=True, padx=20, pady=20)
 
         self.del_milestone_button_frame = ctk.CTkFrame(self.milestone_button_frame, fg_color=(colors["light"], colors["dark"]))
         self.del_milestone_button_frame.place(relwidth=0.2, relheight=1, relx=0.5, rely=0)
-        self.del_milestone_button = ctk.CTkButton(self.del_milestone_button_frame, text="Delete Milestone", command=self.delete_milestone)
+        self.del_milestone_button = ctk.CTkButton(self.del_milestone_button_frame, text="Delete Milestone", command=self.delete_milestone, fg_color=self.button_progress_colors, hover_color=self.button_hover_colors)
         self.del_milestone_button.pack(fill="both", expand=True, padx=20, pady=20)
 
         self.save_milestone_button_frame = ctk.CTkFrame(self.milestone_button_frame, fg_color=(colors["light"], colors["dark"]))
         self.save_milestone_button_frame.place(relwidth=0.2, relheight=1, relx=0.7, rely=0)
-        self.save_milestone_button = ctk.CTkButton(self.save_milestone_button_frame, text="Save Milestones", command=self.save_milestones)
+        self.save_milestone_button = ctk.CTkButton(self.save_milestone_button_frame, text="Save Milestones", command=self.save_milestones, fg_color=self.button_progress_colors, hover_color=self.button_hover_colors)
         self.save_milestone_button.pack(fill="both", expand=True, padx=20, pady=20)
 
         self.milestone_entry_frame = ctk.CTkFrame(self.milestone_editor_window, fg_color=(colors["light"], colors["dark"]))
@@ -676,6 +679,22 @@ class App(ctk.CTk):
     def change_color_theme(self, theme):
         settings.update({"color_theme": button_values[theme]})
         self.save_user_settings()
+        if theme == "Blue":
+            self.button_progress_colors = (colors["blue-light"], colors["blue-dark"])
+            self.button_hover_colors = (colors["hover-button-blue-light"], colors["hover-button-blue-dark"])
+        elif theme == "Green":
+            self.button_progress_colors = (colors["green-light"], colors["green-dark"])
+            self.button_hover_colors = (colors["hover-button-green-light"], colors["hover-button-green-dark"])
+        elif theme == "Dark Blue":
+            self.button_progress_colors = (colors["dark-blue-light"], colors["dark-blue-dark"])
+            self.button_hover_colors = (colors["hover-button-dark-blue-light"], colors["hover-button-dark-blue-dark"])
+        self.calculate_total()
+        self.file_button.configure(hover_color=self.button_hover_colors)
+        self.settings_button.configure(hover_color=self.button_hover_colors)
+        self.help_button.configure(hover_color=self.button_hover_colors)
+        self.goal_editor_button.configure(hover_color=self.button_hover_colors)
+        self.milestone_editor_button.configure(hover_color=self.button_hover_colors)
+        self.calculate_button.configure(hover_color=self.button_hover_colors)
 
     def change_currency_symbol(self, symbol):
         settings.update({"currency_symbol": symbol})
@@ -715,9 +734,20 @@ class App(ctk.CTk):
                     settings["appearance_mode"] = "system"
                 if "color_theme" in settings:
                     ctk.set_default_color_theme(settings["color_theme"])
+                    if settings["color_theme"] == "blue":
+                        self.button_progress_colors = (colors["blue-light"], colors["blue-dark"])
+                        self.button_hover_colors = (colors["hover-button-blue-light"], colors["hover-button-blue-dark"])
+                    elif settings["color_theme"] == "green":
+                        self.button_progress_colors = (colors["green-light"], colors["green-dark"])
+                        self.button_hover_colors = (colors["hover-button-green-light"], colors["hover-button-green-dark"])
+                    elif settings["color_theme"] == "dark-blue":
+                        self.button_progress_colors = (colors["dark-blue-light"], colors["dark-blue-dark"])
+                        self.button_hover_colors = (colors["hover-button-dark-blue-light"], colors["hover-button-dark-blue-dark"])
                 else:
                     ctk.set_default_color_theme("blue")  # Default to blue theme if not specified
                     settings["color_theme"] = "blue"
+                    self.button_progress_colors = (colors["blue-light"], colors["blue-dark"])
+                    self.button_hover_colors = (colors["hover-button-blue-light"], colors["hover-button-blue-dark"])
                 if "currency_symbol" not in settings:
                     settings["currency_symbol"] = "$"  # Default to USD if not specified
                 if "bits_to_currency" not in settings:
@@ -741,6 +771,8 @@ class App(ctk.CTk):
                 "last_opened_file": "",
             }
             settings = default_settings
+            self.button_progress_colors = (colors["blue-light"], colors["blue-dark"])
+            self.button_hover_colors = (colors["hover-button-blue-light"], colors["hover-button-blue-dark"])
             self.save_user_settings()
 
     def save_user_settings(self):
