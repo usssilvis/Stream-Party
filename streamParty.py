@@ -108,6 +108,14 @@ button_values = {
 colors = {
     "dark": "#242424",
     "light": "#ebebeb",
+    "blue-dark": "#1f6aa5",
+    "blue-light": "#3b8ed0",
+    "green-dark": "#2fa572",
+    "green-light": "#2cc985",
+    "dark-blue-dark": "#1f538d",
+    "dark-blue-light": "#3a7ebf",
+    "progress-bar-dark": "#4a4d50",
+    "progress-bar-light": "#939ba2"
 }
 
 class App(ctk.CTk):
@@ -166,11 +174,11 @@ class App(ctk.CTk):
 
         # Primary Frames
         self.tracking_frame = ctk.CTkFrame(self, fg_color=(colors["light"], colors["dark"]))
-        self.tracking_frame.place(relwidth=1, relheight=0.2, relx=0, rely=0, y=25)
+        self.tracking_frame.place(relwidth=1, relheight=0.15, relx=0, rely=0, y=25)
         self.goals_frame = ctk.CTkFrame(self, fg_color=(colors["light"], colors["dark"]))
-        self.goals_frame.place(relwidth=0.5, relheight=0.77, relx=0, rely=0.2, y=25)
+        self.goals_frame.place(relwidth=0.5, relheight=0.82, relx=0, rely=0.15, y=25)
         self.milestones_frame = ctk.CTkFrame(self, fg_color=(colors["light"], colors["dark"]))
-        self.milestones_frame.place(relwidth=0.5, relheight=0.77, relx=0.5, rely=0.2, y=25)
+        self.milestones_frame.place(relwidth=0.5, relheight=0.82, relx=0.5, rely=0.15, y=25)
 
         # Secondary Frames for tracking_frame
         self.bits_label_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
@@ -215,6 +223,91 @@ class App(ctk.CTk):
         self.total_value_frame.place(relwidth=0.25, relheight=0.5, relx=0.75, rely=0.5)
         self.total_value = ctk.CTkLabel(self.total_value_frame, text="", font=("", 18))
         self.total_value.pack(fill="both", expand=True)
+
+        # Secondary Frames for goals_frame
+        self.goals_progress_label_frame = ctk.CTkFrame(self.goals_frame, fg_color=(colors["light"], colors["dark"]))
+        self.goals_progress_label_frame.place(relwidth=1, relheight=0.1, relx=0, rely=0)
+        self.goals_progress_label = ctk.CTkLabel(self.goals_progress_label_frame, text="Goals Progress", font=("", 16))
+        self.goals_progress_label.pack(fill="both", expand=True)
+        self.goals_progress_frame = ctk.CTkFrame(self.goals_frame, fg_color=(colors["light"], colors["dark"]))
+        self.goals_progress_frame.place(relwidth=1, relheight=0.9, relx=0, rely=0.1)
+        self.goals_progress = self.goals_progress_window()
+
+        # Secondary Frames for milestones_frame
+        self.milestones_progress_label_frame = ctk.CTkFrame(self.milestones_frame, fg_color=(colors["light"], colors["dark"]))
+        self.milestones_progress_label_frame.place(relwidth=1, relheight=0.1, relx=0, rely=0)
+        self.milestones_progress_label = ctk.CTkLabel(self.milestones_progress_label_frame, text="Milestones Progress", font=("", 16))
+        self.milestones_progress_label.pack(fill="both", expand=True)
+        self.milestones_progress_frame = ctk.CTkFrame(self.milestones_frame, fg_color=(colors["light"], colors["dark"]))
+        self.milestones_progress_frame.place(relwidth=1, relheight=0.9, relx=0, rely=0.1)
+        self.milestone_frames = []
+        self.milestone_value_frames = []
+        for i in range(10): # Create 20 frames within the milestone_progress_frame, two for each milestone
+            frame1 = ctk.CTkFrame(self.milestones_progress_frame, fg_color=(colors["light"], colors["dark"]))
+            frame1.place(relwidth=0.8, relheight=0.09, relx=0, rely=i*0.09)
+            self.milestone_frames.append(frame1)
+            frame2 = ctk.CTkFrame(self.milestones_progress_frame, fg_color=(colors["light"], colors["dark"]))
+            frame2.place(relwidth=0.2, relheight=0.09, relx=0.8, rely=i*0.09)
+            self.milestone_value_frames.append(frame2)
+        self.milestones_progress = self.milestones_progress_window()
+    
+    def goals_progress_window(self):
+        goals = None
+
+    def milestones_progress_window(self):
+        if self.full_list is None:
+            return
+        else:
+            self.milestone_window_widgets = [] # for each row, first is name_label, second is progress_bar, third is value_label
+            for r_idx in range(len(self.full_list[1])):
+                row_values = []
+                name_label = ctk.CTkLabel(self.milestone_frames[r_idx], text=self.full_list[1][r_idx]["milestone_name"], anchor="w", justify="left")
+                name_label.place(relwidth=1, relheight=0.5, relx=0, rely=0)
+                row_values.append(name_label)
+                progress_bar = ctk.CTkProgressBar(self.milestone_frames[r_idx], progress_color=(colors["progress-bar-light"], colors["progress-bar-dark"]))
+                progress_bar.place(relwidth=1, relheight=0.5, relx=0, rely=0.5)
+                progress_bar.set(0)
+                row_values.append(progress_bar)
+                value_label = ctk.CTkLabel(self.milestone_value_frames[r_idx], text=self.format_currency_int(self.full_list[1][r_idx]["milestone_value"]), justify="center", font=("", 16))
+                value_label.pack(fill="both", expand=True, padx=10, pady=10)
+                row_values.append(value_label)
+                self.milestone_window_widgets.append(row_values)
+
+    def determine_milestone_progress(self, milestone_value, total_value):
+        if milestone_value != 0:
+            progress = total_value / milestone_value
+            if progress >= 1:
+                progress = 1
+        else: 
+            progress = 0
+        return progress
+
+    def update_milestone_progress(self, total_value):
+        if self.full_list is None:
+            return
+        else:
+            row = 0
+            if settings["color_theme"] == "blue":
+                progress_color = (colors["blue-light"], colors["blue-dark"])
+            elif settings["color_theme"] == "green":
+                progress_color = (colors["green-light"], colors["green-dark"])
+            elif settings["color_theme"] == "dark-blue":
+                progress_color = (colors["dark-blue-light"], colors["dark-blue-dark"])
+            for milestone in self.full_list[1]:
+                progress = self.determine_milestone_progress(milestone["milestone_value"], total_value)
+                if progress == 0:
+                    self.milestone_window_widgets[row][1].configure(progress_color=(colors["progress-bar-light"], colors["progress-bar-dark"]))
+                    self.milestone_window_widgets[row][1].set(progress)
+                    self.milestone_window_widgets[row][2].configure(text_color=("black", "white"))
+                elif progress == 1:
+                    self.milestone_window_widgets[row][1].configure(progress_color=progress_color)
+                    self.milestone_window_widgets[row][1].set(progress)
+                    self.milestone_window_widgets[row][2].configure(text_color=(colors["green-dark"], colors["green-light"]))
+                else:
+                    self.milestone_window_widgets[row][1].configure(progress_color=progress_color)
+                    self.milestone_window_widgets[row][1].set(progress)
+                    self.milestone_window_widgets[row][2].configure(text_color=("black", "white"))
+                row += 1
         
     def goal_editor(self):
         self.goal_editor_window = EditorWindow(title="Goal Editor")
@@ -555,10 +648,15 @@ class App(ctk.CTk):
             subs_value = subs * settings["subs_to_currency"]
             total_value = bits_value + subs_value + donations
             self.total_value.configure(text=self.format_currency(total_value))
+            self.update_milestone_progress(total_value)
 
     def format_currency(self, amount):
         symbol = settings["currency_symbol"]
         return f"{symbol} {amount:,.2f}"
+
+    def format_currency_int(self, amount):
+        symbol = settings["currency_symbol"]
+        return f"{symbol} {amount:,.0f}"
     
     def change_mode(self, mode):
         ctk.set_appearance_mode(button_values[mode])
