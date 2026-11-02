@@ -77,9 +77,9 @@ class DialogWindow(ctk.CTkToplevel): # virtually identical to ctk.CTkInputDialog
         self._entry.bind("<Return>", self._ok_event)
 
     def _ok_event(self, event=None):
-            self._user_input = self._entry.get()
-            self.grab_release()
-            self.destroy()
+        self._user_input = self._entry.get()
+        self.grab_release()
+        self.destroy()
     
     def _on_closing(self):
         self.grab_release()
@@ -264,6 +264,17 @@ class App(ctk.CTk):
         if self.full_list is None:
             return
         else:
+            try: # self.milestone_window_widgets may not exist, but if it does, I want to destroy the widgets in it before building it
+                if self.milestone_window_widgets != []:
+                    for row in self.milestone_window_widgets:
+                        row[0].place_forget()
+                        row[1].place_forget()
+                        row[2].pack_forget()
+                        row[0].destroy()
+                        row[1].destroy()
+                        row[2].destroy()
+            except Exception as e:
+                pass
             self.milestone_window_widgets = [] # for each row, first is name_label, second is progress_bar, third is value_label
             for r_idx in range(len(self.full_list[1])):
                 row_values = []
@@ -278,6 +289,11 @@ class App(ctk.CTk):
                 value_label.pack(fill="both", expand=True, padx=10, pady=10)
                 row_values.append(value_label)
                 self.milestone_window_widgets.append(row_values)
+
+    def close_milestone_editor(self):
+        self.milestone_editor_window.destroy()
+        self.milestones_progress = self.milestones_progress_window()
+        self.calculate_total()
 
     def determine_milestone_progress(self, milestone_value, total_value):
         if milestone_value != 0:
@@ -321,7 +337,7 @@ class App(ctk.CTk):
 
         self.goal_delete_option_frame = ctk.CTkFrame(self.goal_button_frame, fg_color=(colors["light"], colors["dark"]))
         self.goal_delete_option_frame.place(relwidth=0.2, relheight=1, relx=0.3, rely=0)
-        self.goal_delete_option_menu = ctk.CTkOptionMenu(self.goal_delete_option_frame, state="disabled", values=["ID"], anchor="center", fg_color=self.button_progress_colors, button_color=self.button_hover_colors)
+        self.goal_delete_option_menu = ctk.CTkOptionMenu(self.goal_delete_option_frame, state="disabled", values=["ID"], anchor="center", fg_color=self.button_progress_colors, button_color=self.button_progress_colors)
         self.goal_delete_option_menu.pack(fill="both", expand=True, padx=20, pady=20)
 
         self.del_goal_button_frame = ctk.CTkFrame(self.goal_button_frame, fg_color=(colors["light"], colors["dark"]))
@@ -485,6 +501,7 @@ class App(ctk.CTk):
 
     def milestone_editor(self):
         self.milestone_editor_window = EditorWindow(title="Milestone Editor")
+        self.milestone_editor_window.protocol("WM_DELETE_WINDOW", self.close_milestone_editor)
         self.milestone_button_frame = ctk.CTkFrame(self.milestone_editor_window, fg_color=(colors["light"], colors["dark"]))
         self.milestone_button_frame.place(relwidth=1, relheight=0.15, relx=0, rely=0)
 
@@ -495,7 +512,7 @@ class App(ctk.CTk):
 
         self.milestone_delete_option_frame = ctk.CTkFrame(self.milestone_button_frame, fg_color=(colors["light"], colors["dark"]))
         self.milestone_delete_option_frame.place(relwidth=0.2, relheight=1, relx=0.3, rely=0)
-        self.milestone_delete_option_menu = ctk.CTkOptionMenu(self.milestone_delete_option_frame, state="disabled", values=["ID"], anchor="center", fg_color=self.button_progress_colors, button_color=self.button_hover_colors)
+        self.milestone_delete_option_menu = ctk.CTkOptionMenu(self.milestone_delete_option_frame, state="disabled", values=["ID"], anchor="center", fg_color=self.button_progress_colors, button_color=self.button_progress_colors)
         self.milestone_delete_option_menu.pack(fill="both", expand=True, padx=20, pady=20)
 
         self.del_milestone_button_frame = ctk.CTkFrame(self.milestone_button_frame, fg_color=(colors["light"], colors["dark"]))
@@ -717,6 +734,8 @@ class App(ctk.CTk):
         # Apply the new currency symbol to any place where it has already been used
         self.bits_input.configure(text=f"Set Bits to {settings['currency_symbol']} Conversion")
         self.subs_input.configure(text=f"Set Subscriptions to {settings['currency_symbol']} Conversion")
+        self.milestones_progress = self.milestones_progress_window()
+        self.calculate_total()
 
     def set_bits_conversion(self):
         bits_window = DialogWindow(title=f"Bits to {settings['currency_symbol']} Conversion", text="Enter the value of 100 bits.", validate="key", validatecommand=self.validate_float_cmd)
@@ -724,6 +743,7 @@ class App(ctk.CTk):
         if bits_value != "":
             settings.update({"bits_to_currency": float(bits_value)})
             self.save_user_settings()
+            self.calculate_total()
         else:
             error_window = ErrorToplevelWindow(title="Invalid Input", text="Input not provided, value not changed.")
 
@@ -733,6 +753,7 @@ class App(ctk.CTk):
         if subs_value != "":
             settings.update({"subs_to_currency": float(subs_value)})
             self.save_user_settings()
+            self.calculate_total()
         else:
             error_window = ErrorToplevelWindow(title="Invalid Input", text="Input not provided, value not changed.")
             
