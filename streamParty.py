@@ -20,6 +20,7 @@ from tkinterweb import HtmlFrame # https://tkinterweb.readthedocs.io/en/latest/
 ## If no goals or milestones, display a sample set of goals and milestones to get started
 ### Perhaps disable (state) entries/buttons/etc. if a sample version is shown
 # Possibly build an installer instead of converting to exe with pyinstaller
+# Consider adding a .iconbitmap 
 
 class MenuDropdown:
     def __init__(self, widget, name, options, method):
@@ -232,12 +233,29 @@ class App(ctk.CTk):
 
         # Secondary Frames for goals_frame
         self.goals_progress_label_frame = ctk.CTkFrame(self.goals_frame, fg_color=(colors["light"], colors["dark"]))
-        self.goals_progress_label_frame.place(relwidth=1, relheight=0.1, relx=0, rely=0)
+        self.goals_progress_label_frame.place(relwidth=1, relheight=0.05, relx=0, rely=0)
         self.goals_progress_label = ctk.CTkLabel(self.goals_progress_label_frame, text="Goals Progress", font=("", 16))
         self.goals_progress_label.pack(fill="both", expand=True)
+        self.goals_progress_labels_frame = ctk.CTkFrame(self.goals_frame, fg_color=(colors["light"], colors["dark"]))
+        self.goals_progress_labels_frame.place(relwidth=1, relheight=0.05, relx=0, rely=0.05)
+        self.goal_name_label = ctk.CTkLabel(self.goals_progress_labels_frame, text="Name", justify="center")
+        self.goal_name_label.place(relwidth=0.5, relheight=1, relx=0, rely=0)
+        self.goal_value_label = ctk.CTkLabel(self.goals_progress_labels_frame, text="Value", justify="center")
+        self.goal_value_label.place(relwidth=0.1, relheight=1, relx=0.52, rely=0)
+        self.goal_reached_label = ctk.CTkLabel(self.goals_progress_labels_frame, text="Reached\nNumber", justify="center")
+        self.goal_reached_label.place(relwidth=0.1, relheight=1, relx=0.64, rely=0)
+        self.goal_complete_label = ctk.CTkLabel(self.goals_progress_labels_frame, text="Complete\nNumber", justify="center")
+        self.goal_complete_label.place(relwidth=0.1, relheight=1, relx=0.76, rely=0)
+        self.goal_remaining_label = ctk.CTkLabel(self.goals_progress_labels_frame, text="Remaining\nNumber", justify="center")
+        self.goal_remaining_label.place(relwidth=0.1, relheight=1, relx=0.88, rely=0)
         self.goals_progress_frame = ctk.CTkFrame(self.goals_frame, fg_color=(colors["light"], colors["dark"]))
         self.goals_progress_frame.place(relwidth=1, relheight=0.9, relx=0, rely=0.1)
-        self.goals_progress = self.goals_progress_window()
+        self.goal_frames = []
+        for i in range(10): # Create 10 frames within the goal_progress_frame, one for each goal
+            frame = ctk.CTkFrame(self.goals_progress_frame, fg_color=(colors["light"], colors["dark"]))
+            frame.place(relwidth=1, relheight=0.09, relx=0, rely=i*0.09)
+            self.goal_frames.append(frame)
+        self.goals_progress_window()
 
         # Secondary Frames for milestones_frame
         self.milestones_progress_label_frame = ctk.CTkFrame(self.milestones_frame, fg_color=(colors["light"], colors["dark"]))
@@ -255,10 +273,46 @@ class App(ctk.CTk):
             frame2 = ctk.CTkFrame(self.milestones_progress_frame, fg_color=(colors["light"], colors["dark"]))
             frame2.place(relwidth=0.2, relheight=0.09, relx=0.8, rely=i*0.09)
             self.milestone_value_frames.append(frame2)
-        self.milestones_progress = self.milestones_progress_window()
+        self.milestones_progress_window()  
     
     def goals_progress_window(self):
-        goals = None
+        if self.full_list is None:
+            return
+        else:
+            try: # self.goal_window_widgets may not exist, but if it does, I want to destroy the widgets in it before building it
+                if self.goal_window_widgets != []:
+                    for row in self.goal_window_widgets:
+                        row[0].place_forget()
+                        row[1].place_forget()
+                        row[2].place_forget()
+                        row[3].place_forget()
+                        row[4].place_forget()
+                        row[0].destroy()
+                        row[1].destroy()
+                        row[2].destroy()
+                        row[3].destroy()
+                        row[4].destroy()
+            except Exception as e:
+                pass
+            self.goal_window_widgets = []
+            for r_idx in range(len(self.full_list[0])):
+                row_values = []
+                name_label = ctk.CTkLabel(self.goal_frames[r_idx], text=self.full_list[0][r_idx]["goal_name"], justify="center")
+                name_label.place(relwidth=0.5, relheight=1, relx=0, rely=0)
+                row_values.append(name_label)
+                value_label = ctk.CTkLabel(self.goal_frames[r_idx], text=self.format_currency_int(self.full_list[0][r_idx]["goal_value"]), justify="center", font=("", 16))
+                value_label.place(relwidth=0.1, relheight=1, relx=0.52, rely=0)
+                row_values.append(value_label)
+                reached_label = ctk.CTkLabel(self.goal_frames[r_idx], text="0", justify="center")
+                reached_label.place(relwidth=0.1, relheight=1, relx=0.64, rely=0)
+                row_values.append(reached_label)
+                complete_entry = ctk.CTkEntry(self.goal_frames[r_idx], justify="center", validate="key", validatecommand=self.validate_int_cmd)
+                complete_entry.place(relwidth=0.1, relheight=0.8, relx=0.76, rely=0)
+                row_values.append(complete_entry)
+                remaining_label = ctk.CTkLabel(self.goal_frames[r_idx], text="0", justify="left")
+                remaining_label.place(relwidth=0.1, relheight=1, relx=0.88, rely=0)
+                row_values.append(remaining_label)
+                self.goal_window_widgets.append(row_values)
 
     def milestones_progress_window(self):
         if self.full_list is None:
@@ -292,7 +346,7 @@ class App(ctk.CTk):
 
     def close_milestone_editor(self):
         self.milestone_editor_window.destroy()
-        self.milestones_progress = self.milestones_progress_window()
+        self.milestones_progress_window()
         self.calculate_total()
 
     def determine_milestone_progress(self, milestone_value, total_value):
@@ -734,7 +788,7 @@ class App(ctk.CTk):
         # Apply the new currency symbol to any place where it has already been used
         self.bits_input.configure(text=f"Set Bits to {settings['currency_symbol']} Conversion")
         self.subs_input.configure(text=f"Set Subscriptions to {settings['currency_symbol']} Conversion")
-        self.milestones_progress = self.milestones_progress_window()
+        self.milestones_progress_window()
         self.calculate_total()
 
     def set_bits_conversion(self):
