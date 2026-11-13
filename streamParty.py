@@ -237,19 +237,20 @@ class App(ctk.CTk):
         self.goals_progress_label = ctk.CTkLabel(self.goals_progress_label_frame, text="Goals Progress", font=("", 16))
         self.goals_progress_label.pack(fill="both", expand=True)
         self.goals_progress_labels_frame = ctk.CTkFrame(self.goals_frame, fg_color=(colors["light"], colors["dark"]))
-        self.goals_progress_labels_frame.place(relwidth=1, relheight=0.05, relx=0, rely=0.05)
+        self.goals_progress_labels_frame.place(relwidth=1, relheight=0.06, relx=0, rely=0.05)
         self.goal_name_label = ctk.CTkLabel(self.goals_progress_labels_frame, text="Name", justify="center")
-        self.goal_name_label.place(relwidth=0.5, relheight=1, relx=0, rely=0)
+        self.goal_name_label.place(relwidth=0.3, relheight=1, relx=0, rely=0)
         self.goal_value_label = ctk.CTkLabel(self.goals_progress_labels_frame, text="Value", justify="center")
-        self.goal_value_label.place(relwidth=0.1, relheight=1, relx=0.52, rely=0)
+        self.goal_value_label.place(relwidth=0.16, relheight=1, relx=0.3, rely=0)
         self.goal_reached_label = ctk.CTkLabel(self.goals_progress_labels_frame, text="Reached\nNumber", justify="center")
-        self.goal_reached_label.place(relwidth=0.1, relheight=1, relx=0.64, rely=0)
+        self.goal_reached_label.place(relwidth=0.16, relheight=1, relx=0.46, rely=0)
         self.goal_complete_label = ctk.CTkLabel(self.goals_progress_labels_frame, text="Complete\nNumber", justify="center")
-        self.goal_complete_label.place(relwidth=0.1, relheight=1, relx=0.76, rely=0)
+        self.goal_complete_label.place(relwidth=0.16, relheight=1, relx=0.62, rely=0)
         self.goal_remaining_label = ctk.CTkLabel(self.goals_progress_labels_frame, text="Remaining\nNumber", justify="center")
-        self.goal_remaining_label.place(relwidth=0.1, relheight=1, relx=0.88, rely=0)
+        self.goal_remaining_label.place(relwidth=0.16, relheight=1, relx=0.78, rely=0)
         self.goals_progress_frame = ctk.CTkFrame(self.goals_frame, fg_color=(colors["light"], colors["dark"]))
-        self.goals_progress_frame.place(relwidth=1, relheight=0.9, relx=0, rely=0.1)
+        self.goals_progress_frame.place(relwidth=1, relheight=0.89, relx=0, rely=0.11)
+        self.goals_progress_frame.bind("<Configure>", self.update_name_label_wraplength)
         self.goal_frames = []
         for i in range(10): # Create 10 frames within the goal_progress_frame, one for each goal
             frame = ctk.CTkFrame(self.goals_progress_frame, fg_color=(colors["light"], colors["dark"]))
@@ -297,22 +298,28 @@ class App(ctk.CTk):
             self.goal_window_widgets = []
             for r_idx in range(len(self.full_list[0])):
                 row_values = []
-                name_label = ctk.CTkLabel(self.goal_frames[r_idx], text=self.full_list[0][r_idx]["goal_name"], justify="center")
-                name_label.place(relwidth=0.5, relheight=1, relx=0, rely=0)
+                name_label = ctk.CTkLabel(self.goal_frames[r_idx], text=self.full_list[0][r_idx]["goal_name"], justify="center", wraplength=int(self.goals_progress_frame.winfo_width() * 0.3)-10)
+                name_label.place(relwidth=0.3, relheight=1, relx=0, rely=0, x=5)
                 row_values.append(name_label)
                 value_label = ctk.CTkLabel(self.goal_frames[r_idx], text=self.format_currency_int(self.full_list[0][r_idx]["goal_value"]), justify="center", font=("", 16))
-                value_label.place(relwidth=0.1, relheight=1, relx=0.52, rely=0)
+                value_label.place(relwidth=0.16, relheight=1, relx=0.3, rely=0)
                 row_values.append(value_label)
                 reached_label = ctk.CTkLabel(self.goal_frames[r_idx], text="0", justify="center")
-                reached_label.place(relwidth=0.1, relheight=1, relx=0.64, rely=0)
+                reached_label.place(relwidth=0.16, relheight=1, relx=0.46, rely=0)
                 row_values.append(reached_label)
                 complete_entry = ctk.CTkEntry(self.goal_frames[r_idx], justify="center", validate="key", validatecommand=self.validate_int_cmd)
-                complete_entry.place(relwidth=0.1, relheight=0.8, relx=0.76, rely=0)
+                complete_entry.place(relwidth=0.16, relheight=0.8, relx=0.62, rely=0)
                 row_values.append(complete_entry)
                 remaining_label = ctk.CTkLabel(self.goal_frames[r_idx], text="0", justify="left")
-                remaining_label.place(relwidth=0.1, relheight=1, relx=0.88, rely=0)
+                remaining_label.place(relwidth=0.16, relheight=1, relx=0.78, rely=0)
                 row_values.append(remaining_label)
                 self.goal_window_widgets.append(row_values)
+
+    def update_name_label_wraplength(self, event):
+        new_width = int(event.width * 0.3) - 10  # 30% of the new width
+        if new_width > 0:
+            for row in self.goal_window_widgets:
+                row[0].configure(wraplength=new_width)
 
     def milestones_progress_window(self):
         if self.full_list is None:
