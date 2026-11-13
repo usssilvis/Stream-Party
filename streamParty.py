@@ -316,6 +316,11 @@ class App(ctk.CTk):
                 row_values.append(remaining_label)
                 self.goal_window_widgets.append(row_values)
 
+    def close_goal_editor(self):
+            self.goal_editor_window.destroy()
+            self.goals_progress_window()
+            self.calculate_total()
+    
     def update_name_label_wraplength(self, event):
         new_width = int(event.width * 0.3) - 10  # 30% of the new width
         if new_width > 0:
@@ -414,6 +419,7 @@ class App(ctk.CTk):
         
     def goal_editor(self):
         self.goal_editor_window = EditorWindow(title="Goal Editor")
+        self.goal_editor_window.protocol("WM_DELETE_WINDOW", self.close_goal_editor)
         self.goal_button_frame = ctk.CTkFrame(self.goal_editor_window, fg_color=(colors["light"], colors["dark"]))
         self.goal_button_frame.place(relwidth=1, relheight=0.15, relx=0, rely=0)
 
