@@ -298,19 +298,20 @@ class App(ctk.CTk):
             self.goal_window_widgets = []
             for r_idx in range(len(self.full_list[0])):
                 row_values = []
-                name_label = ctk.CTkLabel(self.goal_frames[r_idx], text=self.full_list[0][r_idx]["goal_name"], justify="center", wraplength=int(self.goals_progress_frame.winfo_width() * 0.3)-10)
+                name_label = ctk.CTkLabel(self.goal_frames[r_idx], text=self.full_list[0][r_idx]["goal_name"], justify="center", font=("", 16), wraplength=int(self.goals_progress_frame.winfo_width() * 0.3)-10)
                 name_label.place(relwidth=0.3, relheight=1, relx=0, rely=0, x=5)
                 row_values.append(name_label)
                 value_label = ctk.CTkLabel(self.goal_frames[r_idx], text=self.format_currency_int(self.full_list[0][r_idx]["goal_value"]), justify="center", font=("", 16))
                 value_label.place(relwidth=0.16, relheight=1, relx=0.3, rely=0)
                 row_values.append(value_label)
-                reached_label = ctk.CTkLabel(self.goal_frames[r_idx], text="0", justify="center")
+                reached_label = ctk.CTkLabel(self.goal_frames[r_idx], text="0", justify="center", font=("", 16))
                 reached_label.place(relwidth=0.16, relheight=1, relx=0.46, rely=0)
                 row_values.append(reached_label)
                 complete_entry = ctk.CTkEntry(self.goal_frames[r_idx], justify="center", validate="key", validatecommand=self.validate_int_cmd)
+                complete_entry.bind("<Return>", self.calculate_total)
                 complete_entry.place(relwidth=0.16, relheight=0.8, relx=0.62, rely=0)
                 row_values.append(complete_entry)
-                remaining_label = ctk.CTkLabel(self.goal_frames[r_idx], text="0", justify="left")
+                remaining_label = ctk.CTkLabel(self.goal_frames[r_idx], text="0", justify="left", font=("", 16))
                 remaining_label.place(relwidth=0.16, relheight=1, relx=0.78, rely=0)
                 row_values.append(remaining_label)
                 self.goal_window_widgets.append(row_values)
@@ -320,6 +321,31 @@ class App(ctk.CTk):
         if new_width > 0:
             for row in self.goal_window_widgets:
                 row[0].configure(wraplength=new_width)
+
+    def update_goal_progress(self, total_value):
+        if self.full_list is None:
+            return
+        else:
+            row = 0
+            for goal in self.full_list[0]:
+                reached_number = int(total_value // goal["goal_value"])
+                if reached_number > goal["goal_reached_number"]:
+                    goal["goal_reached_number"] = reached_number
+                complete_number = self.goal_window_widgets[row][3].get()
+                if complete_number == "":
+                    complete_number = 0
+                else:
+                    complete_number = int(complete_number)
+                goal["goal_action_taken"] = complete_number
+                remaining_number = int(reached_number - complete_number)
+                if remaining_number < 0:
+                    remaining_number = "---"
+                    self.goal_window_widgets[row][4].configure(text_color=("red", "red"))
+                else:
+                    self.goal_window_widgets[row][4].configure(text_color=("black", "white"))
+                self.goal_window_widgets[row][2].configure(text=str(goal["goal_reached_number"]))
+                self.goal_window_widgets[row][4].configure(text=str(remaining_number))
+                row += 1
 
     def milestones_progress_window(self):
         if self.full_list is None:
@@ -744,6 +770,7 @@ class App(ctk.CTk):
             subs_value = subs * settings["subs_to_currency"]
             total_value = bits_value + subs_value + donations
             self.total_value.configure(text=self.format_currency(total_value))
+            self.update_goal_progress(total_value)
             self.update_milestone_progress(total_value)
 
     def format_currency(self, amount):
