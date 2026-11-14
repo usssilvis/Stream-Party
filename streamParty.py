@@ -132,7 +132,6 @@ class App(ctk.CTk):
         self.load_user_settings()
         
         super().__init__()
-        self.title(APPTITLE)
         self.geometry("1200x800")
         self.minsize(800, 600)
         self.resizable(True, True)
@@ -143,10 +142,11 @@ class App(ctk.CTk):
 
         self.full_list = open_goals_and_milestones(settings["last_opened_file"])
         if self.full_list is not None:
-            self.title(f"{Path(settings['last_opened_file']).name} - {APPTITLE}")
+            self.filename = Path(settings["last_opened_file"]).name
         else:
-            self.title(f"untitled* - {APPTITLE}")
+            self.filename = "untitled*"
             self.full_list = [[], [], {"bits_donated": 0, "bits_value": 0, "subs_donated": 0, "subs_value": 0, "donations_donated": 0, "total_value": 0}]
+        self.title(f"{self.filename} - {APPTITLE}")
 
         menu_bar = CTkMenuBar.CTkMenuBar(self)
 
@@ -609,6 +609,9 @@ class App(ctk.CTk):
 
     def save_goals(self):
         first_row = 0
+        if "*" not in self.filename:
+            self.filename = self.filename + "*"
+        self.title(f"{self.filename} - {APPTITLE}")
         for id in self.goal_entries:
             if first_row == 0: # First row is header data, skip
                 first_row += 1
@@ -784,6 +787,9 @@ class App(ctk.CTk):
 
     def save_milestones(self):
         first_row = 0
+        if "*" not in self.filename:
+            self.filename = self.filename + "*"
+        self.title(f"{self.filename} - {APPTITLE}")
         for id in self.milestone_entries:
             if first_row == 0: # First row is header data, skip
                 first_row += 1
@@ -822,6 +828,9 @@ class App(ctk.CTk):
             self.full_list[2]["subs_value"] = subs_value
             self.full_list[2]["donations_donated"] = donations
             self.full_list[2]["total_value"] = total_value
+            if "*" not in self.filename:
+                self.filename = self.filename + "*"
+            self.title(f"{self.filename} - {APPTITLE}")
 
     def format_currency(self, amount):
         symbol = settings["currency_symbol"]
@@ -961,7 +970,8 @@ class App(ctk.CTk):
 
     def new_file(self):
         self.full_list = None
-        self.title("untitled* - " + APPTITLE)
+        self.filename = "untitled*"
+        self.title(f"{self.filename} - {APPTITLE}")
         self.goals_progress_window()
         self.milestones_progress_window()
         self.full_list = [[], [], {"bits_donated": 0, "bits_value": 0, "subs_donated": 0, "subs_value": 0, "donations_donated": 0, "total_value": 0}]
@@ -970,12 +980,13 @@ class App(ctk.CTk):
         filetypes = ("JSON files", "*.json")
         filepath = Path(settings.get("directory", str(Path.cwd())))
         filename = ctk.filedialog.askopenfilename(title="Open File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
+        self.filename = Path(filename).name
         filepath_update = Path(filename).parent
         settings.update({"directory": str(filepath_update)})
         settings.update({"last_opened_file": filename})
         self.save_user_settings()
         self.full_list = open_goals_and_milestones(filename)
-        self.title(f"{Path(settings['last_opened_file']).name} - {APPTITLE}")
+        self.title(f"{self.filename} - {APPTITLE}")
         self.goals_progress_window()
         self.milestones_progress_window()
         return
@@ -984,12 +995,13 @@ class App(ctk.CTk):
         filetypes = ("JSON files", "*.json")
         filepath = Path(settings.get("directory", str(Path.cwd())))
         filename = ctk.filedialog.asksaveasfilename(title="Save File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
+        self.filename = Path(filename).name
         filepath_update = Path(filename).parent
         settings.update({"directory": str(filepath_update)})
         settings.update({"last_opened_file": filename})
         self.save_user_settings()
         save_goals_and_milestones(self.full_list, filename)
-        self.title(f"{Path(settings['last_opened_file']).name} - {APPTITLE}")
+        self.title(f"{self.filename} - {APPTITLE}")
         return
 
     def open_readme(self):
