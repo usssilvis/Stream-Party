@@ -125,12 +125,14 @@ colors = {
     "hover-button-dark-blue-light": "#325882"
 }
 
+APPTITLE = "Stream Party"
+
 class App(ctk.CTk):
     def __init__(self):
         self.load_user_settings()
         
         super().__init__()
-        self.title("Stream Party")
+        self.title(APPTITLE)
         self.geometry("1200x800")
         self.minsize(800, 600)
         self.resizable(True, True)
@@ -140,6 +142,7 @@ class App(ctk.CTk):
 
         try:
             self.full_list = open_goals_and_milestones(settings["last_opened_file"])
+            self.title(f"{Path(settings['last_opened_file']).name} - {APPTITLE}")
         except:
             self.full_list = None
 
@@ -278,7 +281,21 @@ class App(ctk.CTk):
     
     def goals_progress_window(self):
         if self.full_list is None:
-            return
+            try: # self.goal_window_widgets may not exist, but if it does, I want to destroy the widgets in it before building it
+                if self.goal_window_widgets != []:
+                    for row in self.goal_window_widgets:
+                        row[0].place_forget()
+                        row[1].place_forget()
+                        row[2].place_forget()
+                        row[3].place_forget()
+                        row[4].place_forget()
+                        row[0].destroy()
+                        row[1].destroy()
+                        row[2].destroy()
+                        row[3].destroy()
+                        row[4].destroy()
+            except Exception as e:
+                pass
         else:
             try: # self.goal_window_widgets may not exist, but if it does, I want to destroy the widgets in it before building it
                 if self.goal_window_widgets != []:
@@ -354,7 +371,17 @@ class App(ctk.CTk):
 
     def milestones_progress_window(self):
         if self.full_list is None:
-            return
+            try: # self.milestone_window_widgets may not exist, but if it does, I want to destroy the widgets in it before building it
+                if self.milestone_window_widgets != []:
+                    for row in self.milestone_window_widgets:
+                        row[0].place_forget()
+                        row[1].place_forget()
+                        row[2].pack_forget()
+                        row[0].destroy()
+                        row[1].destroy()
+                        row[2].destroy()
+            except Exception as e:
+                pass
         else:
             try: # self.milestone_window_widgets may not exist, but if it does, I want to destroy the widgets in it before building it
                 if self.milestone_window_widgets != []:
@@ -407,14 +434,20 @@ class App(ctk.CTk):
                     self.milestone_window_widgets[row][1].configure(progress_color=(colors["progress-bar-light"], colors["progress-bar-dark"]))
                     self.milestone_window_widgets[row][1].set(progress)
                     self.milestone_window_widgets[row][2].configure(text_color=("black", "white"))
+                    milestone["milestone_progress"] = 0
+                    milestone["milestone_achieved"] = False
                 elif progress == 1:
                     self.milestone_window_widgets[row][1].configure(progress_color=self.button_progress_colors)
                     self.milestone_window_widgets[row][1].set(progress)
                     self.milestone_window_widgets[row][2].configure(text_color=(colors["green-dark"], colors["green-light"]))
+                    milestone["milestone_progress"] = milestone["milestone_value"]
+                    milestone["milestone_achieved"] = True
                 else:
                     self.milestone_window_widgets[row][1].configure(progress_color=self.button_progress_colors)
                     self.milestone_window_widgets[row][1].set(progress)
                     self.milestone_window_widgets[row][2].configure(text_color=("black", "white"))
+                    milestone["milestone_progress"] = total_value
+                    milestone["milestone_achieved"] = False
                 row += 1
         
     def goal_editor(self):
@@ -917,6 +950,9 @@ class App(ctk.CTk):
 
     def new_file(self):
         self.full_list = None
+        self.title("untitled* - " + APPTITLE)
+        self.goals_progress_window()
+        self.milestones_progress_window()
 
     def open_file_dialog(self):
         filetypes = ("JSON files", "*.json")
@@ -927,6 +963,7 @@ class App(ctk.CTk):
         settings.update({"last_opened_file": filename})
         self.save_user_settings()
         self.full_list = open_goals_and_milestones(filename)
+        self.title(f"{Path(settings['last_opened_file']).name} - {APPTITLE}")
         return
 
     def saveas_file_dialog(self):
@@ -935,8 +972,10 @@ class App(ctk.CTk):
         filename = ctk.filedialog.asksaveasfilename(title="Save File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
         filepath_update = Path(filename).parent
         settings.update({"directory": str(filepath_update)})
+        settings.update({"last_opened_file": filename})
         self.save_user_settings()
         save_goals_and_milestones(self.full_list, filename)
+        self.title(f"{Path(settings['last_opened_file']).name} - {APPTITLE}")
         return
 
     def open_readme(self):
