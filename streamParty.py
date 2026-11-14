@@ -155,7 +155,8 @@ class App(ctk.CTk):
         file_dropdown = CTkMenuBar.CustomDropdownMenu(widget=self.file_button)
         file_dropdown.add_option("New File", command=self.new_file)
         file_dropdown.add_option("Open", command=self.open_file_dialog)
-        file_dropdown.add_option("Save", command=self.saveas_file_dialog)
+        file_dropdown.add_option("Save", command=self.save_file)
+        file_dropdown.add_option("Save As", command=self.saveas_file_dialog)
 
         # Create the Settings menu - settings are saved to user_settings.json and applied on app restart
         self.settings_button = menu_bar.add_cascade("Settings")
@@ -980,28 +981,39 @@ class App(ctk.CTk):
         filetypes = ("JSON files", "*.json")
         filepath = Path(settings.get("directory", str(Path.cwd())))
         filename = ctk.filedialog.askopenfilename(title="Open File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
-        self.filename = Path(filename).name
-        filepath_update = Path(filename).parent
-        settings.update({"directory": str(filepath_update)})
-        settings.update({"last_opened_file": filename})
-        self.save_user_settings()
-        self.full_list = open_goals_and_milestones(filename)
-        self.title(f"{self.filename} - {APPTITLE}")
-        self.goals_progress_window()
-        self.milestones_progress_window()
+        if filename != "":
+            self.filename = Path(filename).name
+            filepath_update = Path(filename).parent
+            settings.update({"directory": str(filepath_update)})
+            settings.update({"last_opened_file": filename})
+            self.save_user_settings()
+            self.full_list = open_goals_and_milestones(filename)
+            self.title(f"{self.filename} - {APPTITLE}")
+            self.goals_progress_window()
+            self.milestones_progress_window()
         return
+
+    def save_file(self):
+        if self.filename == "untitled*":
+            self.saveas_file_dialog()
+        else:
+            save_goals_and_milestones(self.full_list, settings.get("last_opened_file", str(Path.cwd() / "untitled.json")))
+            if "*" in self.filename:
+                self.filename = self.filename.replace("*", "")
+                self.title(f"{self.filename} - {APPTITLE}")
 
     def saveas_file_dialog(self):
         filetypes = ("JSON files", "*.json")
         filepath = Path(settings.get("directory", str(Path.cwd())))
         filename = ctk.filedialog.asksaveasfilename(title="Save File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
-        self.filename = Path(filename).name
-        filepath_update = Path(filename).parent
-        settings.update({"directory": str(filepath_update)})
-        settings.update({"last_opened_file": filename})
-        self.save_user_settings()
-        save_goals_and_milestones(self.full_list, filename)
-        self.title(f"{self.filename} - {APPTITLE}")
+        if filename != "":
+            self.filename = Path(filename).name
+            filepath_update = Path(filename).parent
+            settings.update({"directory": str(filepath_update)})
+            settings.update({"last_opened_file": filename})
+            self.save_user_settings()
+            save_goals_and_milestones(self.full_list, filename)
+            self.title(f"{self.filename} - {APPTITLE}")
         return
 
     def open_readme(self):
