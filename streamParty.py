@@ -14,9 +14,7 @@ from tkinterweb import HtmlFrame # https://tkinterweb.readthedocs.io/en/latest/
 
 ### Show indication when list in internal memory is not saved to file
 # Main window for displaying goals and milestones
-## Sliders/numeric values for progress tracking - easy to update
-## Function to update values should loop through goals and milestones
-## Save bits, subs, donations, and other session metadata to the full_list
+## Need to display value data from the file in the main window
 ## If no goals or milestones, display a sample set of goals and milestones to get started
 ### Perhaps disable (state) entries/buttons/etc. if a sample version is shown
 # Possibly build an installer instead of converting to exe with pyinstaller
@@ -203,6 +201,8 @@ class App(ctk.CTk):
         self.bits_entry_frame.place(relwidth=0.25, relheight=0.5, relx=0, rely=0.5)
         self.bits_entry = ctk.CTkEntry(self.bits_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_int_cmd)
         self.bits_entry.bind("<Return>", self.calculate_total)
+        if self.full_list[2]["bits_donated"] != 0:
+            self.bits_entry.insert(0, str(self.full_list[2]["bits_donated"]))
         self.bits_entry.pack(fill="both", expand=True, padx=10, pady=10)
 
         self.subs_label_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
@@ -214,6 +214,8 @@ class App(ctk.CTk):
         self.subs_entry_frame.place(relwidth=0.25, relheight=0.5, relx=0.25, rely=0.5)
         self.subs_entry = ctk.CTkEntry(self.subs_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_int_cmd)
         self.subs_entry.bind("<Return>", self.calculate_total)
+        if self.full_list[2]["subs_donated"] != 0:
+            self.subs_entry.insert(0, str(self.full_list[2]["subs_donated"]))
         self.subs_entry.pack(fill="both", expand=True, padx=10, pady=10)
 
         self.donation_label_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
@@ -223,8 +225,10 @@ class App(ctk.CTk):
 
         self.donation_entry_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
         self.donation_entry_frame.place(relwidth=0.25, relheight=0.5, relx=0.5, rely=0.5)
-        self.donation_entry = ctk.CTkEntry(self.donation_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_int_cmd)
+        self.donation_entry = ctk.CTkEntry(self.donation_entry_frame, takefocus=True, font=("", 18), justify="center", validate="key", validatecommand=self.validate_float_cmd)
         self.donation_entry.bind("<Return>", self.calculate_total)
+        if self.full_list[2]["donations_donated"] != 0:
+            self.donation_entry.insert(0, f"{self.full_list[2]['donations_donated']:.2f}")
         self.donation_entry.pack(fill="both", expand=True, padx=10, pady=10)
 
         self.total_label_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
@@ -235,6 +239,8 @@ class App(ctk.CTk):
         self.total_value_frame = ctk.CTkFrame(self.tracking_frame, fg_color=(colors["light"], colors["dark"]))
         self.total_value_frame.place(relwidth=0.25, relheight=0.5, relx=0.75, rely=0.5)
         self.total_value = ctk.CTkLabel(self.total_value_frame, text="", font=("", 18))
+        if self.full_list[2]["total_value"] != 0:
+            self.total_value.configure(text=self.format_currency(self.full_list[2]["total_value"]))
         self.total_value.pack(fill="both", expand=True)
 
         # Secondary Frames for goals_frame
@@ -280,7 +286,7 @@ class App(ctk.CTk):
             frame2 = ctk.CTkFrame(self.milestones_progress_frame, fg_color=(colors["light"], colors["dark"]))
             frame2.place(relwidth=0.2, relheight=0.09, relx=0.8, rely=i*0.09)
             self.milestone_value_frames.append(frame2)
-        self.milestones_progress_window()  
+        self.milestones_progress_window()
     
     def goals_progress_window(self):
         if self.full_list is None:
@@ -327,12 +333,16 @@ class App(ctk.CTk):
                 reached_label = ctk.CTkLabel(self.goal_frames[r_idx], text="0", justify="center", font=("", 16))
                 reached_label.place(relwidth=0.16, relheight=1, relx=0.46, rely=0)
                 row_values.append(reached_label)
-                complete_entry = ctk.CTkEntry(self.goal_frames[r_idx], justify="center", validate="key", validatecommand=self.validate_int_cmd)
+                complete_entry = ctk.CTkEntry(self.goal_frames[r_idx], justify="center", font=("", 16), validate="key", validatecommand=self.validate_int_cmd)
                 complete_entry.bind("<Return>", self.calculate_total)
                 complete_entry.place(relwidth=0.16, relheight=0.8, relx=0.62, rely=0)
                 row_values.append(complete_entry)
                 remaining_label = ctk.CTkLabel(self.goal_frames[r_idx], text="0", justify="left", font=("", 16))
                 remaining_label.place(relwidth=0.16, relheight=1, relx=0.78, rely=0)
+                if self.full_list[0][r_idx]["goal_reached_number"] != 0:
+                    reached_label.configure(text=str(self.full_list[0][r_idx]["goal_reached_number"]))
+                    complete_entry.insert(0, str(self.full_list[0][r_idx]["goal_action_taken"]))
+                    remaining_label.configure(text=str(self.full_list[0][r_idx]["goal_reached_number"] - self.full_list[0][r_idx]["goal_action_taken"]))
                 row_values.append(remaining_label)
                 self.goal_window_widgets.append(row_values)
 
@@ -357,8 +367,7 @@ class App(ctk.CTk):
             row = 0
             for goal in self.full_list[0]:
                 reached_number = int(total_value // goal["goal_value"])
-                if reached_number > goal["goal_reached_number"]:
-                    goal["goal_reached_number"] = reached_number
+                goal["goal_reached_number"] = reached_number
                 complete_number = self.goal_window_widgets[row][3].get()
                 if complete_number == "":
                     complete_number = 0
@@ -414,6 +423,25 @@ class App(ctk.CTk):
                 value_label.pack(fill="both", expand=True, padx=10, pady=10)
                 row_values.append(value_label)
                 self.milestone_window_widgets.append(row_values)
+                if self.full_list[1][r_idx]["milestone_value"] != 0:
+                    progress = self.full_list[1][r_idx]["milestone_progress"] / self.full_list[1][r_idx]["milestone_value"]
+                    if progress > 1:
+                        progress = 1
+                else:
+                    progress = 0
+                if progress == 0:
+                    self.milestone_window_widgets[r_idx][1].configure(progress_color=(colors["progress-bar-light"], colors["progress-bar-dark"]))
+                    self.milestone_window_widgets[r_idx][1].set(progress)
+                    self.milestone_window_widgets[r_idx][2].configure(text_color=("black", "white"))
+                elif progress == 1:
+                    self.milestone_window_widgets[r_idx][1].configure(progress_color=self.button_progress_colors)
+                    self.milestone_window_widgets[r_idx][1].set(progress)
+                    self.milestone_window_widgets[r_idx][2].configure(text_color=(colors["green-dark"], colors["green-light"]))
+                else:
+                    self.milestone_window_widgets[r_idx][1].configure(progress_color=self.button_progress_colors)
+                    self.milestone_window_widgets[r_idx][1].set(progress)
+                    self.milestone_window_widgets[r_idx][2].configure(text_color=("black", "white"))
+                
 
     def close_milestone_editor(self):
         self.milestone_editor_window.destroy()
@@ -967,7 +995,7 @@ class App(ctk.CTk):
         return text.isdecimal()
 
     def validate_float(self, text): # numbers 0 through 9 or a decimal point 
-        return text == "." or text.isdecimal()
+        return "." in text or text.isdecimal()
 
     def new_file(self):
         self.full_list = None
@@ -976,6 +1004,10 @@ class App(ctk.CTk):
         self.goals_progress_window()
         self.milestones_progress_window()
         self.full_list = [[], [], {"bits_donated": 0, "bits_value": 0, "subs_donated": 0, "subs_value": 0, "donations_donated": 0, "total_value": 0}]
+        self.bits_entry.delete(0, ctk.END)
+        self.subs_entry.delete(0, ctk.END)
+        self.donation_entry.delete(0, ctk.END)
+        self.total_value.configure(text="")
 
     def open_file_dialog(self):
         filetypes = ("JSON files", "*.json")
@@ -991,6 +1023,18 @@ class App(ctk.CTk):
             self.title(f"{self.filename} - {APPTITLE}")
             self.goals_progress_window()
             self.milestones_progress_window()
+            try:
+                self.bits_entry.delete(0, ctk.END)
+                self.bits_entry.insert(0, str(self.full_list[2]["bits_donated"]))
+                self.subs_entry.delete(0, ctk.END)
+                self.subs_entry.insert(0, str(self.full_list[2]["subs_donated"]))
+                self.donation_entry.delete(0, ctk.END)
+                self.donation_entry.insert(0, f"{self.full_list[2]['donations_donated']:.2f}")
+                self.total_value.configure(text=self.format_currency(self.full_list[2]["total_value"]))
+                self.update_goal_progress(self.full_list[2]["total_value"])
+                self.update_milestone_progress(self.full_list[2]["total_value"])
+            except Exception as e:
+                pass
         return
 
     def save_file(self):
