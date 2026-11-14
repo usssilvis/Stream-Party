@@ -138,7 +138,8 @@ class App(ctk.CTk):
         self.resizable(True, True)
 
         # self.full_list = form_list(goal_num=2, milestone_num=2)  # Initialize with 2 goals and 2 milestones
-        self.full_list = None
+        # print(self.full_list)
+        # self.full_list = None
 
         try:
             self.full_list = open_goals_and_milestones(settings["last_opened_file"])
@@ -802,8 +803,8 @@ class App(ctk.CTk):
     
     def calculate_total(self, event=None):
         if self.bits_entry.get() != "" and self.subs_entry.get() != "" and self.donation_entry.get() != "":
-            bits = float(self.bits_entry.get())
-            subs = float(self.subs_entry.get())
+            bits = int(self.bits_entry.get())
+            subs = int(self.subs_entry.get())
             donations = float(self.donation_entry.get())
             bits_value = bits * settings["bits_to_currency"] / 100
             subs_value = subs * settings["subs_to_currency"]
@@ -811,6 +812,12 @@ class App(ctk.CTk):
             self.total_value.configure(text=self.format_currency(total_value))
             self.update_goal_progress(total_value)
             self.update_milestone_progress(total_value)
+            self.full_list[2]["bits_donated"] = bits
+            self.full_list[2]["bits_value"] = bits_value
+            self.full_list[2]["subs_donated"] = subs
+            self.full_list[2]["subs_value"] = subs_value
+            self.full_list[2]["donations_donated"] = donations
+            self.full_list[2]["total_value"] = total_value
 
     def format_currency(self, amount):
         symbol = settings["currency_symbol"]

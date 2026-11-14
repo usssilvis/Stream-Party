@@ -16,6 +16,15 @@ milestone_dict_struct = {
     "milestone_achieved": False
 }
 
+tracking_dict_struct = {
+    "bits_donated": 0,
+    "bits_value": 0,
+    "subs_donated": 0,
+    "subs_value": 0,
+    "donations_donated": 0,
+    "total_value": 0
+}
+
 def form_list(goal_num=1, milestone_num=1):
     goal_list = []
     milestone_list = []
@@ -29,6 +38,7 @@ def form_list(goal_num=1, milestone_num=1):
         milestone_list.append(milestone_dict)
     # Goal list is full_list[0], Milestone list is full_list[1]
     full_list = [goal_list, milestone_list]
+    full_list.append(tracking_dict_struct.copy())
     return full_list
 
 def add_goal(full_list, new_goal_id, name, value, reached_number, action_taken):
