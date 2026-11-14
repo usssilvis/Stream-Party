@@ -141,12 +141,12 @@ class App(ctk.CTk):
         # print(self.full_list)
         # self.full_list = None
 
-        try:
-            self.full_list = open_goals_and_milestones(settings["last_opened_file"])
-            if self.full_list is not None:
-                self.title(f"{Path(settings['last_opened_file']).name} - {APPTITLE}")
-        except:
-            self.full_list = None
+        self.full_list = open_goals_and_milestones(settings["last_opened_file"])
+        if self.full_list is not None:
+            self.title(f"{Path(settings['last_opened_file']).name} - {APPTITLE}")
+        else:
+            self.title(f"untitled* - {APPTITLE}")
+            self.full_list = [[], [], {"bits_donated": 0, "bits_value": 0, "subs_donated": 0, "subs_value": 0, "donations_donated": 0, "total_value": 0}]
 
         menu_bar = CTkMenuBar.CTkMenuBar(self)
 
@@ -964,6 +964,7 @@ class App(ctk.CTk):
         self.title("untitled* - " + APPTITLE)
         self.goals_progress_window()
         self.milestones_progress_window()
+        self.full_list = [[], [], {"bits_donated": 0, "bits_value": 0, "subs_donated": 0, "subs_value": 0, "donations_donated": 0, "total_value": 0}]
 
     def open_file_dialog(self):
         filetypes = ("JSON files", "*.json")
@@ -975,6 +976,8 @@ class App(ctk.CTk):
         self.save_user_settings()
         self.full_list = open_goals_and_milestones(filename)
         self.title(f"{Path(settings['last_opened_file']).name} - {APPTITLE}")
+        self.goals_progress_window()
+        self.milestones_progress_window()
         return
 
     def saveas_file_dialog(self):
