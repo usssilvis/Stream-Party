@@ -143,7 +143,8 @@ class App(ctk.CTk):
 
         try:
             self.full_list = open_goals_and_milestones(settings["last_opened_file"])
-            self.title(f"{Path(settings['last_opened_file']).name} - {APPTITLE}")
+            if self.full_list is not None:
+                self.title(f"{Path(settings['last_opened_file']).name} - {APPTITLE}")
         except:
             self.full_list = None
 
@@ -340,10 +341,13 @@ class App(ctk.CTk):
             self.calculate_total()
     
     def update_name_label_wraplength(self, event):
-        new_width = int(event.width * 0.3) - 10  # 30% of the new width
-        if new_width > 0:
-            for row in self.goal_window_widgets:
-                row[0].configure(wraplength=new_width)
+        try: # self.goal_window_widgets may not exist, but if it does, I want to update the wraplength of the name labels when the window is resized
+            new_width = int(event.width * 0.3) - 10  # 30% of the new width
+            if new_width > 0 and self.goal_window_widgets is not None or self.goal_window_widgets != []:
+                for row in self.goal_window_widgets:
+                    row[0].configure(wraplength=new_width)
+        except Exception as e:
+            pass
 
     def update_goal_progress(self, total_value):
         if self.full_list is None:
