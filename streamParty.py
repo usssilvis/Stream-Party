@@ -5,6 +5,7 @@ from helper import *
 import json # https://docs.python.org/3/library/json.html
 import markdown # https://pypi.org/project/Markdown/
 from pathlib import Path
+import sys # https://docs.python.org/3/library/sys.html
 from tkinterweb import HtmlFrame # https://tkinterweb.readthedocs.io/en/latest/
 
 # A Note on the use of AI for Academic Honesty:
@@ -34,6 +35,7 @@ class ErrorToplevelWindow(ctk.CTkToplevel):
         self.grab_set()  # Make the window modal
         self.label = ctk.CTkLabel(self, text=text, font=ctk.CTkFont(size=18, weight="bold"))
         self.label.pack(pady=120)
+        self.bind("<Escape>", lambda event: self.destroy())
 
 class DocToplevelWindow(ctk.CTkToplevel):
     def __init__(self):
@@ -61,6 +63,7 @@ class DialogWindow(ctk.CTkToplevel): # virtually identical to ctk.CTkInputDialog
         self.protocol("WM_DELETE_WINDOW", self._on_closing)
         self.resizable(False, False)
         self.grab_set()  # make other windows not clickable
+        self.bind("<Escape>", lambda event: self._cancel_event())
         self._user_input = None
         self._label = ctk.CTkLabel(master=self, width=300, wraplength=300, fg_color="transparent", text=text,)
         self._label.grid(row=0, column=0, columnspan=2, padx=20, pady=20, sticky="ew")
@@ -133,9 +136,20 @@ class App(ctk.CTk):
         self.resizable(True, True)
         self.protocol("WM_DELETE_WINDOW", self.close_app)
 
-        # self.full_list = form_list(goal_num=2, milestone_num=2)  # Initialize with 2 goals and 2 milestones
-        # print(self.full_list)
-        # self.full_list = None
+        # Keyboard Shortcuts
+        if sys.platform == "darwin":  # macOS
+            self.MOD = "Command"
+        else:  # Windows and Linux
+            self.MOD = "Control"
+        self.bind(f"<{self.MOD}-n>", lambda event: self.new_file())
+        self.bind(f"<{self.MOD}-o>", lambda event: self.open_file_dialog())
+        self.bind(f"<{self.MOD}-s>", lambda event: self.save_file())
+        self.bind(f"<{self.MOD}-Shift-S>", lambda event: self.saveas_file_dialog())
+        self.bind(f"<{self.MOD}-h>", lambda event: self.open_readme())
+        self.bind(f"<Escape>", lambda event: self.close_app())
+        self.bind(f"<Return>", lambda event: self.calculate_total())
+        self.bind(f"<{self.MOD}-Shift-G>", lambda event: self.goal_editor())
+        self.bind(f"<{self.MOD}-Shift-M>", lambda event: self.milestone_editor())
 
         self.full_list = open_goals_and_milestones(settings["last_opened_file"])
         if self.full_list is not None:
@@ -287,7 +301,7 @@ class App(ctk.CTk):
             self.milestone_value_frames.append(frame2)
         self.milestones_progress_window()
     
-    def close_app(self):
+    def close_app(self, event=None):
         if "*" in self.title():
             confirm = ctk.CTkToplevel()
             confirm.title("Unsaved Changes")
@@ -301,6 +315,9 @@ class App(ctk.CTk):
             no_button = ctk.CTkButton(confirm, text="No", command=lambda: confirm.destroy(), width=80, height=40)
             yes_button.pack(side="left", padx=40, pady=20)
             no_button.pack(side="right", padx=40, pady=20)
+            confirm.bind("<y>", lambda event: self.destroy())
+            confirm.bind("<n>", lambda event: confirm.destroy())
+            confirm.bind("<Escape>", lambda event: confirm.destroy())
         else:
             self.destroy()
     
@@ -366,7 +383,7 @@ class App(ctk.CTk):
                 row_values.append(remaining_label)
                 self.goal_window_widgets.append(row_values)
 
-    def close_goal_editor(self):
+    def close_goal_editor(self, event=None):
             self.goal_editor_window.destroy()
             self.goals_progress_window()
             self.calculate_total()
@@ -463,7 +480,7 @@ class App(ctk.CTk):
                     self.milestone_window_widgets[r_idx][2].configure(text_color=("black", "white"))
                 
 
-    def close_milestone_editor(self):
+    def close_milestone_editor(self, event=None):
         self.milestone_editor_window.destroy()
         self.milestones_progress_window()
         self.calculate_total()
@@ -504,9 +521,15 @@ class App(ctk.CTk):
                     milestone["milestone_achieved"] = False
                 row += 1
         
-    def goal_editor(self):
+    def goal_editor(self, event=None):
         self.goal_editor_window = EditorWindow(title="Goal Editor")
         self.goal_editor_window.protocol("WM_DELETE_WINDOW", self.close_goal_editor)
+        self.goal_editor_window.bind("<Escape>", lambda event: self.close_goal_editor())
+        self.goal_editor_window.bind(f"<{self.MOD}-a>", lambda event: self.add_goal())
+        delete_shortcuts = [f"<{self.MOD}-Key-{i}>" for i in range(0, 10)]
+        for key in delete_shortcuts:
+            self.goal_editor_window.bind(key, lambda event: self.delete_goal_shortcut(event=event))
+        self.goal_editor_window.bind(f"<{self.MOD}-s>", lambda event: self.save_goals())
         self.goal_button_frame = ctk.CTkFrame(self.goal_editor_window, fg_color=(colors["light"], colors["dark"]))
         self.goal_button_frame.place(relwidth=1, relheight=0.15, relx=0, rely=0)
 
@@ -578,13 +601,16 @@ class App(ctk.CTk):
                     self.add_goal_button.configure(state="disabled")
             self.goal_delete_option_menu.configure(state="enabled", values=self.goal_ids)
 
-    def add_goal(self):
+    def add_goal(self, event=None):
         max_id = 0
         for value in self.goal_ids:
             if value == "ID":
                 continue
             elif int(value) > max_id:
                 max_id = int(value)
+        if max_id >= 10:
+            self.add_goal_button.configure(state="disabled")
+            return
         new_id = max_id + 1
         row_values = []
         for c_idx in range(3):
@@ -609,6 +635,16 @@ class App(ctk.CTk):
             self.add_goal_button.configure(state="disabled")
         self.goal_delete_option_menu.configure(state="enabled", values=self.goal_ids)
 
+    def delete_goal_shortcut(self, event):
+        num = event.keysym
+        if num.isdigit():
+            num = int(num)
+            if num == 0:
+                num = 10
+            if str(num) in self.goal_ids:
+                self.goal_delete_option_menu.set(str(num))
+                self.delete_goal()
+    
     def delete_goal(self):
         goal = self.goal_delete_option_menu.get()
         if goal == "ID":
@@ -656,7 +692,7 @@ class App(ctk.CTk):
             for c_idx in range(3):
                 self.goal_entries[r_idx][c_idx].grid(row=r_idx, column=c_idx, padx=5, pady=5)
 
-    def save_goals(self):
+    def save_goals(self, event=None):
         first_row = 0
         if "*" not in self.filename:
             self.filename = self.filename + "*"
@@ -682,9 +718,15 @@ class App(ctk.CTk):
             if str(goal["goal_id"]) not in self.goal_ids:
                 self.full_list = delete_goal(self.full_list, goal["goal_id"])
 
-    def milestone_editor(self):
+    def milestone_editor(self, event=None):
         self.milestone_editor_window = EditorWindow(title="Milestone Editor")
         self.milestone_editor_window.protocol("WM_DELETE_WINDOW", self.close_milestone_editor)
+        self.milestone_editor_window.bind("<Escape>", lambda event: self.close_milestone_editor())
+        self.milestone_editor_window.bind(f"<{self.MOD}-a>", lambda event: self.add_milestone())
+        delete_shortcuts = [f"<{self.MOD}-Key-{i}>" for i in range(0, 10)]
+        for key in delete_shortcuts:
+            self.milestone_editor_window.bind(key, lambda event: self.delete_milestone_shortcut(event=event))
+        self.milestone_editor_window.bind(f"<{self.MOD}-s>", lambda event: self.save_milestones())
         self.milestone_button_frame = ctk.CTkFrame(self.milestone_editor_window, fg_color=(colors["light"], colors["dark"]))
         self.milestone_button_frame.place(relwidth=1, relheight=0.15, relx=0, rely=0)
 
@@ -756,13 +798,16 @@ class App(ctk.CTk):
                     self.add_milestone_button.configure(state="disabled")
             self.milestone_delete_option_menu.configure(state="enabled", values=self.milestone_ids)
 
-    def add_milestone(self):
+    def add_milestone(self, event=None):
         max_id = 0
         for value in self.milestone_ids:
             if value == "ID":
                 continue
             elif int(value) > max_id:
                 max_id = int(value)
+        if max_id >= 10:
+            self.add_milestone_button.configure(state="disabled")
+            return
         new_id = max_id + 1
         row_values = []
         for c_idx in range(3):
@@ -787,6 +832,16 @@ class App(ctk.CTk):
             self.add_milestone_button.configure(state="disabled")
         self.milestone_delete_option_menu.configure(state="enabled", values=self.milestone_ids)
 
+    def delete_milestone_shortcut(self, event):
+        num = event.keysym
+        if num.isdigit():
+            num = int(num)
+            if num == 0:
+                num = 10
+            if str(num) in self.milestone_ids:
+                self.milestone_delete_option_menu.set(str(num))
+                self.delete_milestone()
+    
     def delete_milestone(self):
         milestone = self.milestone_delete_option_menu.get()
         if milestone == "ID":
@@ -834,7 +889,7 @@ class App(ctk.CTk):
             for c_idx in range(3):
                 self.milestone_entries[r_idx][c_idx].grid(row=r_idx, column=c_idx, padx=5, pady=5)
 
-    def save_milestones(self):
+    def save_milestones(self, event=None):
         first_row = 0
         if "*" not in self.filename:
             self.filename = self.filename + "*"
@@ -1017,7 +1072,7 @@ class App(ctk.CTk):
     def validate_float(self, text): # numbers 0 through 9 or a decimal point 
         return "." in text or text.isdecimal()
 
-    def new_file(self):
+    def new_file(self, event=None):
         button_selection = ctk.StringVar(value="Yes")
         if "*" in self.title():
             confirm = ctk.CTkToplevel()
@@ -1032,6 +1087,9 @@ class App(ctk.CTk):
             no_button = ctk.CTkButton(confirm, text="No", command=lambda: [confirm.destroy(), button_selection.set("No")], width=80, height=40)
             yes_button.pack(side="left", padx=40, pady=20)
             no_button.pack(side="right", padx=40, pady=20)
+            confirm.bind("<y>", lambda event: [confirm.destroy(), button_selection.set("Yes")])
+            confirm.bind("<n>", lambda event: [confirm.destroy(), button_selection.set("No")])
+            confirm.bind("<Escape>", lambda event: [confirm.destroy(), button_selection.set("No")])
             confirm.wait_window()  # Wait for the window to be closed
         if button_selection.get() == "Yes":
             self.full_list = None
@@ -1045,7 +1103,7 @@ class App(ctk.CTk):
             self.donation_entry.delete(0, ctk.END)
             self.total_value.configure(text="")
 
-    def open_file_dialog(self):
+    def open_file_dialog(self, event=None):
         filetypes = ("JSON files", "*.json")
         filepath = Path(settings.get("directory", str(Path.cwd())))
         filename = ctk.filedialog.askopenfilename(title="Open File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
@@ -1073,7 +1131,7 @@ class App(ctk.CTk):
                 pass
         return
 
-    def save_file(self):
+    def save_file(self, event=None):
         if self.filename == "untitled*":
             self.saveas_file_dialog()
         else:
@@ -1082,7 +1140,7 @@ class App(ctk.CTk):
                 self.filename = self.filename.replace("*", "")
                 self.title(f"{self.filename} - {APPTITLE}")
 
-    def saveas_file_dialog(self):
+    def saveas_file_dialog(self, event=None):
         filetypes = ("JSON files", "*.json")
         filepath = Path(settings.get("directory", str(Path.cwd())))
         filename = ctk.filedialog.asksaveasfilename(title="Save File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
@@ -1096,7 +1154,7 @@ class App(ctk.CTk):
             self.title(f"{self.filename} - {APPTITLE}")
         return
 
-    def open_readme(self):
+    def open_readme(self, event=None):
         if self.docwindow is None or not self.docwindow.winfo_exists():
             if settings.get("appearance_mode") == "dark":
                 dark_mode = True
@@ -1112,10 +1170,11 @@ class App(ctk.CTk):
                     dark_mode = False
             with open("README.md", "r") as f:
                 self.readme_raw_text = f.read()
-            self.html = markdown.markdown(self.readme_raw_text)
+            self.html = markdown.markdown(self.readme_raw_text, extensions=["tables"])
             self.docwindow = DocToplevelWindow()
             self.docframe = HtmlFrame(self.docwindow, dark_theme_enabled=dark_mode)
             self.docframe.load_html(self.html)
+            self.docwindow.bind(f"<Escape>", lambda event: self.docwindow.destroy())
             self.docframe.pack(fill="both", expand=True)
             self.docwindow.after(100, self.docwindow.focus)
         else:

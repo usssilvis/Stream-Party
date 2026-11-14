@@ -10,6 +10,30 @@ Included with streamParty.py is a python library helper.py that I wrote to manag
 
 streamParty.py is build using customtkinter as the UI framework. 
 
+## Keyboard Shortcuts
+
+| Function | Window Applicability | Windows/Linux Shortcut | MacOS Shortcut |
+| :---: | :---: | :---: | :---: |
+| New File | Main Window | Ctrl + n | Cmd + n |
+| Open File | Main Window | Ctrl + o | Cmd + o |
+| Save File | Main Window | Ctrl + s | Cmd + s |
+| Save File As | Main Window | Ctrl + Shift + S | Cmd + Shift + S |
+| Help | Main Window | Ctrl + h | Cmd + h |
+| Open Goal Editor | Main Window | Ctrl + Shift + G | Cmd + Shift + G |
+| Add Goal | Goal Editor | Ctrl + a | Cmd + a |
+| Delete Goal | Goal Editor | Ctrl + #* | Cmd + #*|
+| Save Goals | Goal Editor | Ctrl + s | Cmd + s |
+| Open Milestone Editor | Main Window | Ctrl + Shift + M | Cmd + Shift + M |
+| Add Milestone | Milestone Editor | Ctrl + a | Cmd + a |
+| Delete Milestone | Milestone Editor | Ctrl + #* | Cmd + #*|
+| Save Milestones | Milestone Editor | Ctrl + s | Cmd + s |
+| Close Window | Any Window | Esc | Esc |
+| Calculate Total | Main Window | Enter | Enter |
+| Select Yes | Windows With Yes Button | y | y| 
+| Select No | Windows With No Button | n | n |
+
+*# is any single digit from 1 to 0, where # is the ID to delete (0 = 10)
+
 ## Menu Options
 
 ### File Menu
