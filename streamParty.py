@@ -1018,16 +1018,32 @@ class App(ctk.CTk):
         return "." in text or text.isdecimal()
 
     def new_file(self):
-        self.full_list = None
-        self.filename = "untitled*"
-        self.title(f"{self.filename} - {APPTITLE}")
-        self.goals_progress_window()
-        self.milestones_progress_window()
-        self.full_list = [[], [], {"bits_donated": 0, "bits_value": 0, "subs_donated": 0, "subs_value": 0, "donations_donated": 0, "total_value": 0}]
-        self.bits_entry.delete(0, ctk.END)
-        self.subs_entry.delete(0, ctk.END)
-        self.donation_entry.delete(0, ctk.END)
-        self.total_value.configure(text="")
+        button_selection = ctk.StringVar(value="Yes")
+        if "*" in self.title():
+            confirm = ctk.CTkToplevel()
+            confirm.title("Unsaved Changes")
+            confirm.geometry("400x200")
+            confirm.resizable(False, False)
+            confirm.transient(self.master)  # Set the parent window
+            confirm.grab_set()  # Make the window modal
+            confirm_label = ctk.CTkLabel(confirm, text="You have unsaved changes.\nAre you sure you want to create a new file?", font=("", 16), wraplength=380)
+            confirm_label.pack(pady=40)
+            yes_button = ctk.CTkButton(confirm, text="Yes", command=lambda: [confirm.destroy(), button_selection.set("Yes")], width=80, height=40)
+            no_button = ctk.CTkButton(confirm, text="No", command=lambda: [confirm.destroy(), button_selection.set("No")], width=80, height=40)
+            yes_button.pack(side="left", padx=40, pady=20)
+            no_button.pack(side="right", padx=40, pady=20)
+            confirm.wait_window()  # Wait for the window to be closed
+        if button_selection.get() == "Yes":
+            self.full_list = None
+            self.filename = "untitled*"
+            self.title(f"{self.filename} - {APPTITLE}")
+            self.goals_progress_window()
+            self.milestones_progress_window()
+            self.full_list = [[], [], {"bits_donated": 0, "bits_value": 0, "subs_donated": 0, "subs_value": 0, "donations_donated": 0, "total_value": 0}]
+            self.bits_entry.delete(0, ctk.END)
+            self.subs_entry.delete(0, ctk.END)
+            self.donation_entry.delete(0, ctk.END)
+            self.total_value.configure(text="")
 
     def open_file_dialog(self):
         filetypes = ("JSON files", "*.json")
