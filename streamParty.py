@@ -342,7 +342,11 @@ class App(ctk.CTk):
                 if self.full_list[0][r_idx]["goal_reached_number"] != 0:
                     reached_label.configure(text=str(self.full_list[0][r_idx]["goal_reached_number"]))
                     complete_entry.insert(0, str(self.full_list[0][r_idx]["goal_action_taken"]))
-                    remaining_label.configure(text=str(self.full_list[0][r_idx]["goal_reached_number"] - self.full_list[0][r_idx]["goal_action_taken"]))
+                    if self.full_list[0][r_idx]["goal_reached_number"] - self.full_list[0][r_idx]["goal_action_taken"] < 0:
+                        remaining_label.configure(text="---")
+                        remaining_label.configure(text_color=("red", "red"))
+                    else:
+                        remaining_label.configure(text=str(self.full_list[0][r_idx]["goal_reached_number"] - self.full_list[0][r_idx]["goal_action_taken"]))
                 row_values.append(remaining_label)
                 self.goal_window_widgets.append(row_values)
 
