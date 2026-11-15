@@ -986,13 +986,14 @@ class App(ctk.CTk):
         # Apply the new currency symbol to any place where it has already been used
         self.bits_input.configure(text=f"Set Bits to {settings['currency_symbol']} Conversion")
         self.subs_input.configure(text=f"Set Subscriptions to {settings['currency_symbol']} Conversion")
+        self.goals_progress_window()
         self.milestones_progress_window()
         self.calculate_total()
 
     def set_bits_conversion(self):
         bits_window = DialogWindow(title=f"Bits to {settings['currency_symbol']} Conversion", text="Enter the value of 100 bits.", validate="key", validatecommand=self.validate_float_cmd)
         bits_value = bits_window.get_input()
-        if bits_value != "":
+        if bits_value != "" and bits_value is not None:
             settings.update({"bits_to_currency": float(bits_value)})
             self.save_user_settings()
             self.calculate_total()
@@ -1002,7 +1003,7 @@ class App(ctk.CTk):
     def set_subs_conversion(self):
         subs_window = DialogWindow(title=f"Subscriptions to {settings['currency_symbol']} Conversion", text="Enter the value of 1 subscription.", validate="key", validatecommand=self.validate_float_cmd)
         subs_value = subs_window.get_input()
-        if subs_value != "":
+        if subs_value != "" and subs_value is not None:
             settings.update({"subs_to_currency": float(subs_value)})
             self.save_user_settings()
             self.calculate_total()
