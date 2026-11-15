@@ -3,5 +3,7 @@
     "bits_to_currency": 1.0,
     "color_theme": "blue",
     "currency_symbol": "$",
+    "directory": ".",
+    "last_opened_file": "",
     "subs_to_currency": 2.5
 }
