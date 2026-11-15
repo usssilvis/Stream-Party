@@ -956,6 +956,7 @@ class App(ctk.CTk):
                     dark_mode = False
                 self.docframe.configure(dark_theme_enabled=dark_mode)
                 self.docframe.load_html(self.html)
+                self.docframe.add_css(self.css)
         except AttributeError: # handles the error if the self.docwindow hasn't been initialized
             return
 
@@ -1170,10 +1171,13 @@ class App(ctk.CTk):
                     dark_mode = False
             with open("README.md", "r") as f:
                 self.readme_raw_text = f.read()
+            with open("style.css", "r") as f:
+                self.css = f.read()
             self.html = markdown.markdown(self.readme_raw_text, extensions=["tables"])
             self.docwindow = DocToplevelWindow()
             self.docframe = HtmlFrame(self.docwindow, dark_theme_enabled=dark_mode)
             self.docframe.load_html(self.html)
+            self.docframe.add_css(self.css)
             self.docwindow.bind(f"<Escape>", lambda event: self.docwindow.destroy())
             self.docframe.pack(fill="both", expand=True)
             self.docwindow.after(100, self.docwindow.focus)
