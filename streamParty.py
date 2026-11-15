@@ -130,6 +130,7 @@ colors = {
 }
 
 APPTITLE = "Stream Party"
+MAX_GOALS_MILESTONES = 10
 
 class App(ctk.CTk):
     def __init__(self):
@@ -282,7 +283,7 @@ class App(ctk.CTk):
         self.goals_progress_frame.place(relwidth=1, relheight=0.89, relx=0, rely=0.11)
         self.goals_progress_frame.bind("<Configure>", self.update_name_label_wraplength)
         self.goal_frames = []
-        for i in range(10): # Create 10 frames within the goal_progress_frame, one for each goal
+        for i in range(MAX_GOALS_MILESTONES): # Create 10 frames within the goal_progress_frame, one for each goal
             frame = ctk.CTkFrame(self.goals_progress_frame, fg_color=(colors["light"], colors["dark"]))
             frame.place(relwidth=1, relheight=0.09, relx=0, rely=i*0.09)
             self.goal_frames.append(frame)
@@ -297,7 +298,7 @@ class App(ctk.CTk):
         self.milestones_progress_frame.place(relwidth=1, relheight=0.9, relx=0, rely=0.1)
         self.milestone_frames = []
         self.milestone_value_frames = []
-        for i in range(10): # Create 20 frames within the milestone_progress_frame, two for each milestone
+        for i in range(MAX_GOALS_MILESTONES): # Create 20 frames within the milestone_progress_frame, two for each milestone
             frame1 = ctk.CTkFrame(self.milestones_progress_frame, fg_color=(colors["light"], colors["dark"]))
             frame1.place(relwidth=0.8, relheight=0.09, relx=0, rely=i*0.09)
             self.milestone_frames.append(frame1)
@@ -360,7 +361,7 @@ class App(ctk.CTk):
             except Exception as e:
                 pass
             self.goal_window_widgets = []
-            for r_idx in range(len(self.full_list[0])):
+            for r_idx in range(min(len(self.full_list[0]), MAX_GOALS_MILESTONES)):
                 row_values = []
                 name_label = ctk.CTkLabel(self.goal_frames[r_idx], text=self.full_list[0][r_idx]["goal_name"], justify="center", font=("", 16), wraplength=int(self.goals_progress_frame.winfo_width() * 0.3)-10)
                 name_label.place(relwidth=0.3, relheight=1, relx=0, rely=0, x=5)
@@ -408,6 +409,8 @@ class App(ctk.CTk):
         else:
             row = 0
             for goal in self.full_list[0]:
+                if row >= MAX_GOALS_MILESTONES:
+                    break
                 reached_number = int(total_value // goal["goal_value"])
                 goal["goal_reached_number"] = reached_number
                 complete_number = self.goal_window_widgets[row][3].get()
@@ -452,7 +455,7 @@ class App(ctk.CTk):
             except Exception as e:
                 pass
             self.milestone_window_widgets = [] # for each row, first is name_label, second is progress_bar, third is value_label
-            for r_idx in range(len(self.full_list[1])):
+            for r_idx in range(min(len(self.full_list[1]), MAX_GOALS_MILESTONES)):
                 row_values = []
                 name_label = ctk.CTkLabel(self.milestone_frames[r_idx], text=self.full_list[1][r_idx]["milestone_name"], anchor="w", justify="left")
                 name_label.place(relwidth=1, relheight=0.5, relx=0, rely=0)
@@ -505,6 +508,8 @@ class App(ctk.CTk):
         else:
             row = 0
             for milestone in self.full_list[1]:
+                if row >= MAX_GOALS_MILESTONES:
+                    break
                 progress = self.determine_milestone_progress(milestone["milestone_value"], total_value)
                 if progress == 0:
                     self.milestone_window_widgets[row][1].configure(progress_color=(colors["progress-bar-light"], colors["progress-bar-dark"]))
@@ -531,7 +536,7 @@ class App(ctk.CTk):
         self.goal_editor_window.protocol("WM_DELETE_WINDOW", self.close_goal_editor)
         self.goal_editor_window.bind("<Escape>", lambda event: self.close_goal_editor())
         self.goal_editor_window.bind(f"<{self.MOD}-a>", lambda event: self.add_goal())
-        delete_shortcuts = [f"<{self.MOD}-Key-{i}>" for i in range(0, 10)]
+        delete_shortcuts = [f"<{self.MOD}-Key-{i}>" for i in range(0, MAX_GOALS_MILESTONES)]
         for key in delete_shortcuts:
             self.goal_editor_window.bind(key, lambda event: self.delete_goal_shortcut(event=event))
         self.goal_editor_window.bind(f"<{self.MOD}-s>", lambda event: self.save_goals())
@@ -578,7 +583,7 @@ class App(ctk.CTk):
                 row_values.append(entry)
             self.goal_entries.append(row_values)
         else:
-            for r_idx in range(len(self.full_list[0])+1):
+            for r_idx in range(min(len(self.full_list[0]), MAX_GOALS_MILESTONES)+1):
                 row_values = []
                 for c_idx in range(3):
                     is_editable = r_idx != not_editable_row and c_idx != not_editable_column
@@ -602,7 +607,7 @@ class App(ctk.CTk):
                         entry.configure(validate="key", validatecommand=self.validate_int_cmd)
                     row_values.append(entry)
                 self.goal_entries.append(row_values)
-                if r_idx == 10:
+                if r_idx == MAX_GOALS_MILESTONES:
                     self.add_goal_button.configure(state="disabled")
             self.goal_delete_option_menu.configure(state="enabled", values=self.goal_ids)
 
@@ -613,7 +618,7 @@ class App(ctk.CTk):
                 continue
             elif int(value) > max_id:
                 max_id = int(value)
-        if max_id >= 10:
+        if max_id >= MAX_GOALS_MILESTONES:
             self.add_goal_button.configure(state="disabled")
             return
         new_id = max_id + 1
@@ -636,7 +641,7 @@ class App(ctk.CTk):
             row_values.append(entry)
         self.goal_entries.append(row_values)
         self.del_goal_button.configure(state="normal")
-        if new_id == 10:
+        if new_id == MAX_GOALS_MILESTONES:
             self.add_goal_button.configure(state="disabled")
         self.goal_delete_option_menu.configure(state="enabled", values=self.goal_ids)
 
@@ -645,7 +650,7 @@ class App(ctk.CTk):
         if num.isdigit():
             num = int(num)
             if num == 0:
-                num = 10
+                num = MAX_GOALS_MILESTONES
             if str(num) in self.goal_ids:
                 self.goal_delete_option_menu.set(str(num))
                 self.delete_goal()
@@ -674,7 +679,7 @@ class App(ctk.CTk):
             self.goal_delete_option_menu.configure(state="enabled", values=self.goal_ids)
             self.goal_delete_option_menu.set(self.goal_ids[1])
             self.del_goal_button.configure(state="normal")
-        if len(self.goal_ids) == 11:
+        if len(self.goal_ids) == MAX_GOALS_MILESTONES + 1:
             self.add_goal_button.configure(state="disabled")
         else:
             self.add_goal_button.configure(state="normal")
@@ -728,7 +733,7 @@ class App(ctk.CTk):
         self.milestone_editor_window.protocol("WM_DELETE_WINDOW", self.close_milestone_editor)
         self.milestone_editor_window.bind("<Escape>", lambda event: self.close_milestone_editor())
         self.milestone_editor_window.bind(f"<{self.MOD}-a>", lambda event: self.add_milestone())
-        delete_shortcuts = [f"<{self.MOD}-Key-{i}>" for i in range(0, 10)]
+        delete_shortcuts = [f"<{self.MOD}-Key-{i}>" for i in range(0, MAX_GOALS_MILESTONES)]
         for key in delete_shortcuts:
             self.milestone_editor_window.bind(key, lambda event: self.delete_milestone_shortcut(event=event))
         self.milestone_editor_window.bind(f"<{self.MOD}-s>", lambda event: self.save_milestones())
@@ -775,7 +780,7 @@ class App(ctk.CTk):
                 row_values.append(entry)
             self.milestone_entries.append(row_values)
         else:
-            for r_idx in range(len(self.full_list[1])+1):
+            for r_idx in range(min(len(self.full_list[1]), MAX_GOALS_MILESTONES)+1):
                 row_values = []
                 for c_idx in range(3):
                     is_editable = r_idx != not_editable_row and c_idx != not_editable_column
@@ -799,7 +804,7 @@ class App(ctk.CTk):
                         entry.configure(validate="key", validatecommand=self.validate_int_cmd)
                     row_values.append(entry)
                 self.milestone_entries.append(row_values)
-                if r_idx == 10:
+                if r_idx == MAX_GOALS_MILESTONES:
                     self.add_milestone_button.configure(state="disabled")
             self.milestone_delete_option_menu.configure(state="enabled", values=self.milestone_ids)
 
@@ -810,7 +815,7 @@ class App(ctk.CTk):
                 continue
             elif int(value) > max_id:
                 max_id = int(value)
-        if max_id >= 10:
+        if max_id >= MAX_GOALS_MILESTONES:
             self.add_milestone_button.configure(state="disabled")
             return
         new_id = max_id + 1
@@ -833,7 +838,7 @@ class App(ctk.CTk):
             row_values.append(entry)
         self.milestone_entries.append(row_values)
         self.del_milestone_button.configure(state="normal")
-        if new_id == 10:
+        if new_id == MAX_GOALS_MILESTONES:
             self.add_milestone_button.configure(state="disabled")
         self.milestone_delete_option_menu.configure(state="enabled", values=self.milestone_ids)
 
@@ -842,7 +847,7 @@ class App(ctk.CTk):
         if num.isdigit():
             num = int(num)
             if num == 0:
-                num = 10
+                num = MAX_GOALS_MILESTONES
             if str(num) in self.milestone_ids:
                 self.milestone_delete_option_menu.set(str(num))
                 self.delete_milestone()
@@ -871,7 +876,7 @@ class App(ctk.CTk):
             self.milestone_delete_option_menu.configure(state="enabled", values=self.milestone_ids)
             self.milestone_delete_option_menu.set(self.milestone_ids[1])
             self.del_milestone_button.configure(state="normal")
-        if len(self.milestone_ids) == 11:
+        if len(self.milestone_ids) == MAX_GOALS_MILESTONES + 1:
             self.add_milestone_button.configure(state="disabled")
         else:
             self.add_milestone_button.configure(state="normal")
