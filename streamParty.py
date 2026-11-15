@@ -99,7 +99,8 @@ button_values = {
     "Dark Mode": "dark",
     "Blue": "blue",
     "Green": "green",
-    "Dark Blue": "dark-blue"
+    "Dark Blue": "dark-blue",
+    "Gold": "gold"
 }
 
 colors = {
@@ -113,6 +114,8 @@ colors = {
     "green-light": "#2cc985",
     "dark-blue-dark": "#1f538d",
     "dark-blue-light": "#3a7ebf",
+    "gold-dark": "#eca607",
+    "gold-light": "#efb951",
     "progress-bar-dark": "#4a4d50",
     "progress-bar-light": "#939ba2",
     # colors for buttons on hover
@@ -121,7 +124,9 @@ colors = {
     "hover-button-green-dark": "#106a43",
     "hover-button-green-light": "#0c955a",
     "hover-button-dark-blue-dark": "#14375e",
-    "hover-button-dark-blue-light": "#325882"
+    "hover-button-dark-blue-light": "#325882",
+    "hover-button-gold-dark": "#b57f05",
+    "hover-button-gold-light": "#dba220"
 }
 
 APPTITLE = "Stream Party"
@@ -173,7 +178,7 @@ class App(ctk.CTk):
         self.settings_button = menu_bar.add_cascade("Settings")
         settings_dropdown = CTkMenuBar.CustomDropdownMenu(widget=self.settings_button)
         mode_submenu = MenuDropdown(widget=settings_dropdown, name="Appearance Mode", options=["Light Mode", "Dark Mode"], method=self.change_mode)
-        theme_submenu = MenuDropdown(widget=settings_dropdown, name="Color Theme", options=["Blue", "Green", "Dark Blue"], method=self.change_color_theme)
+        theme_submenu = MenuDropdown(widget=settings_dropdown, name="Color Theme", options=["Blue", "Green", "Dark Blue", "Gold"], method=self.change_color_theme)
         currency_submenu = MenuDropdown(widget=settings_dropdown, name="Currency Symbol", options=["$", "€", "£"], method=self.change_currency_symbol)
         settings_dropdown.add_separator()
         self.bits_input = settings_dropdown.add_option(f"Set Bits to {settings['currency_symbol']} Conversion", command=self.set_bits_conversion)
@@ -972,6 +977,9 @@ class App(ctk.CTk):
         elif theme == "Dark Blue":
             self.button_progress_colors = (colors["dark-blue-light"], colors["dark-blue-dark"])
             self.button_hover_colors = (colors["hover-button-dark-blue-light"], colors["hover-button-dark-blue-dark"])
+        elif theme == "Gold":
+            self.button_progress_colors = (colors["gold-light"], colors["gold-dark"])
+            self.button_hover_colors = (colors["hover-button-gold-light"], colors["hover-button-gold-dark"])
         self.calculate_total()
         self.file_button.configure(hover_color=self.button_hover_colors)
         self.settings_button.configure(hover_color=self.button_hover_colors)
@@ -1032,6 +1040,9 @@ class App(ctk.CTk):
                     elif settings["color_theme"] == "dark-blue":
                         self.button_progress_colors = (colors["dark-blue-light"], colors["dark-blue-dark"])
                         self.button_hover_colors = (colors["hover-button-dark-blue-light"], colors["hover-button-dark-blue-dark"])
+                    elif settings["color_theme"] == "gold":
+                        self.button_progress_colors = (colors["gold-light"], colors["gold-dark"])
+                        self.button_hover_colors = (colors["hover-button-gold-light"], colors["hover-button-gold-dark"])
                 else:
                     ctk.set_default_color_theme("blue")  # Default to blue theme if not specified
                     settings["color_theme"] = "blue"
