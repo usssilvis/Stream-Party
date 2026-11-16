@@ -939,6 +939,8 @@ class App(ctk.CTk):
             self.total_value.configure(text=self.format_currency(total_value))
             self.update_goal_progress(total_value)
             self.update_milestone_progress(total_value)
+            if bits == self.full_list[2]["bits_donated"] and subs == self.full_list[2]["subs_donated"] and donations == self.full_list[2]["donations_donated"] and bits_value == self.full_list[2]["bits_value"] and subs_value == self.full_list[2]["subs_value"] and total_value == self.full_list[2]["total_value"]:
+                return
             self.full_list[2]["bits_donated"] = bits
             self.full_list[2]["bits_value"] = bits_value
             self.full_list[2]["subs_donated"] = subs
