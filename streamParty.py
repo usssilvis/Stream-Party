@@ -18,6 +18,7 @@ from tkinterweb import HtmlFrame # https://tkinterweb.readthedocs.io/en/latest/
 ### Perhaps disable (state) entries/buttons/etc. if a sample version is shown
 # Possibly build an installer instead of converting to exe with pyinstaller
 # Consider adding a .iconbitmap 
+# Add comments everywhere
 
 class MenuDropdown:
     def __init__(self, widget, name, options, method):
@@ -174,6 +175,8 @@ class App(ctk.CTk):
         file_dropdown.add_option("Open", command=self.open_file_dialog)
         file_dropdown.add_option("Save", command=self.save_file)
         file_dropdown.add_option("Save As", command=self.saveas_file_dialog)
+        file_dropdown.add_separator()
+        file_dropdown.add_option("Load Sample File", command=self.load_sample_file)
 
         # Create the Settings menu - settings are saved to user_settings.json and applied on app restart
         self.settings_button = menu_bar.add_cascade("Settings")
@@ -1171,6 +1174,29 @@ class App(ctk.CTk):
             save_goals_and_milestones(self.full_list, filename)
             self.title(f"{self.filename} - {APPTITLE}")
         return
+
+    def load_sample_file(self, event=None):
+        self.title(f"Sample File - {APPTITLE}")
+        self.full_list = form_list(3, 4)
+        self.full_list[2]["bits_donated"] = 1000
+        self.full_list[2]["bits_value"] = self.full_list[2]["bits_donated"] * settings["bits_to_currency"] / 100
+        self.full_list[2]["subs_donated"] = 40
+        self.full_list[2]["subs_value"] = self.full_list[2]["subs_donated"] * settings["subs_to_currency"]
+        self.full_list[2]["donations_donated"] = 100.0
+        self.full_list[2]["total_value"] = self.full_list[2]["bits_value"] + self.full_list[2]["subs_value"] + self.full_list[2]["donations_donated"]
+        for i in range(1, 4):
+            self.full_list = update_goal_list(self.full_list, i, f"Goal {i}", 50 * i, int(self.full_list[2]["total_value"]//(50*i)), int(self.full_list[2]["total_value"]//(50*i))-1)
+        for i in range(1, 5):
+            self.full_list = update_milestone_list(self.full_list, i, f"Milestone {i}", 500 * i, self.full_list[2]["total_value"], False)
+        self.bits_entry.delete(0, ctk.END)
+        self.bits_entry.insert(0, str(self.full_list[2]["bits_donated"]))
+        self.subs_entry.delete(0, ctk.END)
+        self.subs_entry.insert(0, str(self.full_list[2]["subs_donated"]))
+        self.donation_entry.delete(0, ctk.END)
+        self.donation_entry.insert(0, f"{self.full_list[2]['donations_donated']:.2f}")
+        self.total_value.configure(text=self.format_currency(self.full_list[2]["total_value"]))
+        self.goals_progress_window()
+        self.milestones_progress_window()
 
     def open_readme(self, event=None):
         if self.docwindow is None or not self.docwindow.winfo_exists():
