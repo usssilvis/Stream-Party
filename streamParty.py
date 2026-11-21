@@ -1227,9 +1227,9 @@ class App(ctk.CTk):
                 self.readme_raw_text = f.read()
             with open("style.css", "r") as f: # read in the ctyle.css (the style definition for the window)
                 self.css = f.read()
-            self.html = markdown.markdown(self.readme_raw_text, extensions=["tables"]) # convert the markdown to HTML
+            self.html = markdown.markdown(self.readme_raw_text, extensions=["tables", "toc"]) # convert the markdown to HTML
             self.docwindow = DocToplevelWindow() # create the documentation window
-            self.docframe = HtmlFrame(self.docwindow, dark_theme_enabled=dark_mode) # create a frame to put the HTML into, provide the dark_mode setting
+            self.docframe = HtmlFrame(self.docwindow, dark_theme_enabled=dark_mode, on_link_click=self.handle_link_click) # create a frame to put the HTML into, provide the dark_mode setting
             self.docframe.load_html(self.html) # load the HTML and the CSS to the frame
             self.docframe.add_css(self.css)
             self.docwindow.bind(f"<Escape>", lambda event: self.docwindow.destroy()) # add a keybind to destroy the window
@@ -1239,6 +1239,14 @@ class App(ctk.CTk):
             self.docwindow.deiconify()
             self.docwindow.lift()
             self.docwindow.focus()
+
+    def handle_link_click(self, link):
+        while link[0] != "#":
+            link = link[1:]
+        if link[0] == "#":
+            target_id = link[1:]
+            element = self.docframe.document.getElementById(target_id)
+            element.scrollIntoView()
 
 app = App()
 app.mainloop()
