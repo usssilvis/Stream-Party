@@ -12,17 +12,17 @@ milestone_dict_struct = {
     "milestone_id": 0,
     "milestone_name": "",
     "milestone_value": 0,
-    "milestone_progress": 0, 
+    "milestone_progress": 0.0, 
     "milestone_achieved": False
 }
 
 tracking_dict_struct = {
     "bits_donated": 0,
-    "bits_value": 0,
+    "bits_value": 0.0,
     "subs_donated": 0,
-    "subs_value": 0,
-    "donations_donated": 0,
-    "total_value": 0
+    "subs_value": 0.0,
+    "donations_donated": 0.0,
+    "total_value": 0.0
 }
 
 def form_list(goal_num=1, milestone_num=1):

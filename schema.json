@@ -1,0 +1,77 @@
+{
+    "$schema": "http://json-schema.org/schema#",
+    "type": "array",
+    "items": {
+        "anyOf": [
+            {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "goal_id": {
+                            "type": "integer"
+                        },
+                        "goal_name": {
+                            "type": "string"
+                        },
+                        "goal_value": {
+                            "type": "integer"
+                        },
+                        "goal_reached_number": {
+                            "type": "integer"
+                        },
+                        "goal_action_taken": {
+                            "type": "integer"
+                        },
+                        "milestone_id": {
+                            "type": "integer"
+                        },
+                        "milestone_name": {
+                            "type": "string"
+                        },
+                        "milestone_value": {
+                            "type": "integer"
+                        },
+                        "milestone_progress": {
+                            "type": "number"
+                        },
+                        "milestone_achieved": {
+                            "type": "boolean"
+                        }
+                    }
+                }
+            },
+            {
+                "type": "object",
+                "properties": {
+                    "bits_donated": {
+                        "type": "integer"
+                    },
+                    "bits_value": {
+                        "type": "number"
+                    },
+                    "subs_donated": {
+                        "type": "integer"
+                    },
+                    "subs_value": {
+                        "type": "number"
+                    },
+                    "donations_donated": {
+                        "type": "number"
+                    },
+                    "total_value": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "bits_donated",
+                    "bits_value",
+                    "donations_donated",
+                    "subs_donated",
+                    "subs_value",
+                    "total_value"
+                ]
+            }
+        ]
+    }
+}

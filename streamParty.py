@@ -1,8 +1,10 @@
 import CTkMenuBar # https://pypi.org/project/CTkMenuBar/
 import customtkinter as ctk # https://customtkinter.tomschimansky.com/documentation/
 import darkdetect
+from genson import SchemaBuilder
 from helper import *
 import json # https://docs.python.org/3/library/json.html
+import jsonschema # https://python-jsonschema.readthedocs.io/en/stable/
 import markdown # https://pypi.org/project/Markdown/
 from pathlib import Path
 import sys # https://docs.python.org/3/library/sys.html
@@ -1167,16 +1169,20 @@ class App(ctk.CTk):
         filepath = Path(settings.get("directory", str(Path.cwd()))) # start looking for files in the last used directory
         filename = ctk.filedialog.askopenfilename(title="Open File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
         if filename != "" and button_selection.get() == "Yes": # proceed if a filename is given
-            self.filename = Path(filename).name # save the filename opened to be used in the title bar
-            filepath_update = Path(filename).parent # save the chosen directory to the settings
-            settings.update({"directory": str(filepath_update)})
-            settings.update({"last_opened_file": filename})
-            self.save_user_settings()
-            self.full_list = open_goals_and_milestones(filename) # read the contents of the file and save it to the full list
-            self.title(f"{self.filename} - {APPTITLE}") # update the title
-            self.goals_progress_window() # load the goals and milestones to the main window
-            self.milestones_progress_window()
-            try: # set the monetary values in the fields and update goal and milestone progress
+            try:
+                self.full_list = open_goals_and_milestones(filename) # read the contents of the file and save it to the full list
+                valid = self.check_json_structure()
+                if not valid:
+                    return
+                self.goals_progress_window() # load the goals and milestones to the main window
+                self.milestones_progress_window()
+                self.filename = Path(filename).name # save the filename opened to be used in the title bar
+                filepath_update = Path(filename).parent # save the chosen directory to the settings
+                settings.update({"directory": str(filepath_update)})
+                settings.update({"last_opened_file": filename})
+                self.save_user_settings()
+                self.title(f"{self.filename} - {APPTITLE}") # update the title
+                # set the monetary values in the fields and update goal and milestone progress
                 self.bits_entry.delete(0, ctk.END)
                 self.bits_entry.insert(0, str(self.full_list[2]["bits_donated"]))
                 self.subs_entry.delete(0, ctk.END)
@@ -1273,6 +1279,17 @@ class App(ctk.CTk):
             target_id = link[1:]
             element = self.docframe.document.getElementById(target_id)
             element.scrollIntoView()
+
+    def check_json_structure(self):
+        builder = SchemaBuilder()
+        builder.add_object(form_list(1,1))
+        try:
+            jsonschema.validate(instance=self.full_list, schema=builder.to_schema())
+            return True
+        except jsonschema.exceptions.ValidationError:
+            error_window = ErrorToplevelWindow(title="Invalid Structure", text="Could not open file.\nFile contains wrong structure.")
+            return False
+
 
 app = App()
 app.mainloop()
