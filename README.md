@@ -34,6 +34,8 @@ streamParty.py uses the following Python libraries not included in the standard 
 
 - CTkMenuBar
 - customtkinter
+- genson
+- jsonschema
 - markdown
 - tkinterweb
 
