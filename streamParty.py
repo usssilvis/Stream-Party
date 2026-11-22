@@ -1144,10 +1144,29 @@ class App(ctk.CTk):
             self.total_value.configure(text="")
 
     def open_file_dialog(self, event=None): # open a file, also called using Ctrl/Cmd+o
+        button_selection = ctk.StringVar(value="Yes")
+        if "*" in self.title(): # if the file is already unsaved, warn about unsaved changes
+            confirm = ctk.CTkToplevel()
+            confirm.title("Unsaved Changes")
+            confirm.geometry("400x200")
+            confirm.resizable(False, False)
+            confirm.transient(self.master)  # Set the parent window
+            confirm.grab_set()  # Make the window modal
+            confirm_label = ctk.CTkLabel(confirm, text="You have unsaved changes.\nAre you sure you want to open a new file?", font=("", 16), wraplength=380)
+            confirm_label.pack(pady=40)
+            yes_button = ctk.CTkButton(confirm, text="Yes", command=lambda: [confirm.destroy(), button_selection.set("Yes")], width=80, height=40)
+            no_button = ctk.CTkButton(confirm, text="No", command=lambda: [confirm.destroy(), button_selection.set("No")], width=80, height=40)
+            yes_button.pack(side="left", padx=40, pady=20)
+            no_button.pack(side="right", padx=40, pady=20)
+            # Add keybinds for closing the window
+            confirm.bind("<y>", lambda event: [confirm.destroy(), button_selection.set("Yes")])
+            confirm.bind("<n>", lambda event: [confirm.destroy(), button_selection.set("No")])
+            confirm.bind("<Escape>", lambda event: [confirm.destroy(), button_selection.set("No")])
+            confirm.wait_window()  # Wait for the window to be closed
         filetypes = ("JSON files", "*.json") # only allow JSON files to be opened
         filepath = Path(settings.get("directory", str(Path.cwd()))) # start looking for files in the last used directory
         filename = ctk.filedialog.askopenfilename(title="Open File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
-        if filename != "": # proceed if a filename is given
+        if filename != "" and button_selection.get() == "Yes": # proceed if a filename is given
             self.filename = Path(filename).name # save the filename opened to be used in the title bar
             filepath_update = Path(filename).parent # save the chosen directory to the settings
             settings.update({"directory": str(filepath_update)})
