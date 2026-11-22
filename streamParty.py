@@ -981,7 +981,7 @@ class App(ctk.CTk):
         settings.update({"appearance_mode": button_values[mode]}) # update and save the selected setting
         self.save_user_settings()
         try: # Apply new appearance mode setting to the documentation window if it is already open
-            if self.docwindow is not None or self.docwindow.winfo_exists():
+            if self.docwindow is not None and self.docwindow.winfo_exists():
                 if settings.get("appearance_mode") == "dark":
                     dark_mode = True
                 elif settings.get("appearance_mode") == "light":
