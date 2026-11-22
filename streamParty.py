@@ -705,6 +705,8 @@ class App(ctk.CTk):
 
     def save_goals(self, event=None): # save the list of goals. Also called with Ctrl/Cmd+s
         first_row = 0
+        if self.filename == "Sample File":
+            self.filename = "untitled*"
         if "*" not in self.filename:
             self.filename = self.filename + "*"
         self.title(f"{self.filename} - {APPTITLE}") # mark the file as unsaved
@@ -910,6 +912,8 @@ class App(ctk.CTk):
 
     def save_milestones(self, event=None): # save the list of milestones. Also called with Ctrl/Cmd+s
         first_row = 0
+        if self.filename == "Sample File":
+            self.filename = "untitled*"
         if "*" not in self.filename:
             self.filename = self.filename + "*"
         self.title(f"{self.filename} - {APPTITLE}") # mark the file as unsaved
@@ -956,6 +960,8 @@ class App(ctk.CTk):
             self.full_list[2]["subs_value"] = subs_value
             self.full_list[2]["donations_donated"] = donations
             self.full_list[2]["total_value"] = total_value
+            if self.filename == "Sample File":
+                self.filename = "untitled*"
             if "*" not in self.filename:
                 self.filename = self.filename + "*"
             self.title(f"{self.filename} - {APPTITLE}")
@@ -1165,7 +1171,7 @@ class App(ctk.CTk):
                 pass
 
     def save_file(self, event=None): # save the file, also called with Ctrl/Cmd+s
-        if self.filename == "untitled*": # if there is not a file name, call the save as function
+        if self.filename == "untitled*" or self.filename == "Sample File": # if there is not a file name, call the save as function
             self.saveas_file_dialog()
         else: # save the goals and milestones to the file, mark the file as saved
             save_goals_and_milestones(self.full_list, settings.get("last_opened_file", str(Path.cwd() / "untitled.json")))
@@ -1187,7 +1193,8 @@ class App(ctk.CTk):
             self.title(f"{self.filename} - {APPTITLE}")
 
     def load_sample_file(self, event=None): # load a sample file to show how things look
-        self.title(f"Sample File - {APPTITLE}") # show that a sample file is loaded
+        self.filename = "Sample File"
+        self.title(f"{self.filename} - {APPTITLE}") # show that a sample file is loaded
         self.full_list = form_list(3, 4) # create 3 goals and 4 milestones
         self.full_list[2]["bits_donated"] = 1000
         self.full_list[2]["bits_value"] = self.full_list[2]["bits_donated"] * settings["bits_to_currency"] / 100
