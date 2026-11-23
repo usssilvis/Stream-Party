@@ -1170,10 +1170,11 @@ class App(ctk.CTk):
         filename = ctk.filedialog.askopenfilename(title="Open File", initialdir=filepath, filetypes=[filetypes], defaultextension=".json")
         if filename != "" and button_selection.get() == "Yes": # proceed if a filename is given
             try:
-                self.full_list = open_goals_and_milestones(filename) # read the contents of the file and save it to the full list
-                valid = self.check_json_structure()
+                temp_full_list = open_goals_and_milestones(filename) # read the contents of the file and save it to the full list
+                valid = self.check_json_structure(temp_full_list) # checks the structure of opened file
                 if not valid:
                     return
+                self.full_list = temp_full_list
                 self.goals_progress_window() # load the goals and milestones to the main window
                 self.milestones_progress_window()
                 self.filename = Path(filename).name # save the filename opened to be used in the title bar
@@ -1192,7 +1193,7 @@ class App(ctk.CTk):
                 self.total_value.configure(text=self.format_currency(self.full_list[2]["total_value"]))
                 self.update_goal_progress(self.full_list[2]["total_value"])
                 self.update_milestone_progress(self.full_list[2]["total_value"])
-            except Exception as e:
+            except Exception as e: # ignore any exceptions
                 pass
 
     def save_file(self, event=None): # save the file, also called with Ctrl/Cmd+s
@@ -1272,21 +1273,21 @@ class App(ctk.CTk):
             self.docwindow.lift()
             self.docwindow.focus()
 
-    def handle_link_click(self, link):
-        while link[0] != "#":
+    def handle_link_click(self, link): # scrolls the requested section into view when a link is clicked
+        while link[0] != "#": # identify the part of the link that starts with a #
             link = link[1:]
-        if link[0] == "#":
-            target_id = link[1:]
-            element = self.docframe.document.getElementById(target_id)
-            element.scrollIntoView()
+        if link[0] == "#": # if a link with # is found
+            target_id = link[1:] # remove the # from the ID
+            element = self.docframe.document.getElementById(target_id) # get the element to view
+            element.scrollIntoView() # scroll the frame to view the requested section
 
-    def check_json_structure(self):
+    def check_json_structure(self, full_list): # used to verify files being opened have the correct structure
         builder = SchemaBuilder()
-        builder.add_object(form_list(1,1))
+        builder.add_object(form_list(1,1)) # creates a json structure for a sample set of goals and milestones
         try:
-            jsonschema.validate(instance=self.full_list, schema=builder.to_schema())
+            jsonschema.validate(instance=full_list, schema=builder.to_schema()) # verifies the incoming data structure is correct
             return True
-        except jsonschema.exceptions.ValidationError:
+        except jsonschema.exceptions.ValidationError: # if the structure is incorrect, flag the error to the user
             error_window = ErrorToplevelWindow(title="Invalid Structure", text="Could not open file.\nFile contains wrong structure.")
             return False
 
