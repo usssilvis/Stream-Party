@@ -39,7 +39,7 @@ class ErrorToplevelWindow(ctk.CTkToplevel): # Used to report errors due to user 
 class DocToplevelWindow(ctk.CTkToplevel): # Used to display the README.md file in a window
     def __init__(self):
         super().__init__()
-        self.title("StreamParty Documentation")
+        self.title(f"{APPTITLE} Documentation")
         self.geometry("800x600")
         self.minsize(800, 600) # Doc window is resizable, but not smaller than 800x600
         self.resizable(True, True) 
@@ -1219,6 +1219,25 @@ class App(ctk.CTk):
             self.title(f"{self.filename} - {APPTITLE}")
 
     def load_sample_file(self, event=None): # load a sample file to show how things look
+        button_selection = ctk.StringVar(value="Yes")
+        if "*" in self.title(): # if the file is already unsaved, warn about unsaved changes
+            confirm = ctk.CTkToplevel()
+            confirm.title("Unsaved Changes")
+            confirm.geometry("400x200")
+            confirm.resizable(False, False)
+            confirm.transient(self.master)  # Set the parent window
+            confirm.grab_set()  # Make the window modal
+            confirm_label = ctk.CTkLabel(confirm, text="You have unsaved changes.\nAre you sure you want to open a sample file?", font=("", 16), wraplength=380)
+            confirm_label.pack(pady=40)
+            yes_button = ctk.CTkButton(confirm, text="Yes", command=lambda: [confirm.destroy(), button_selection.set("Yes")], width=80, height=40)
+            no_button = ctk.CTkButton(confirm, text="No", command=lambda: [confirm.destroy(), button_selection.set("No")], width=80, height=40)
+            yes_button.pack(side="left", padx=40, pady=20)
+            no_button.pack(side="right", padx=40, pady=20)
+            # Add keybinds for closing the window
+            confirm.bind("<y>", lambda event: [confirm.destroy(), button_selection.set("Yes")])
+            confirm.bind("<n>", lambda event: [confirm.destroy(), button_selection.set("No")])
+            confirm.bind("<Escape>", lambda event: [confirm.destroy(), button_selection.set("No")])
+            confirm.wait_window()  # Wait for the window to be closed
         self.filename = "Sample File"
         self.title(f"{self.filename} - {APPTITLE}") # show that a sample file is loaded
         self.full_list = form_list(3, 4) # create 3 goals and 4 milestones
