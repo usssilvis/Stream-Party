@@ -939,31 +939,39 @@ class App(ctk.CTk):
     
     def calculate_total(self, event=None): # calculate the total value of bits, subs, and donations
         # Called using the "Enter" keybind
-        if self.bits_entry.get() != "" and self.subs_entry.get() != "" and self.donation_entry.get() != "": # require that each of the entries are not empty
+        if self.bits_entry.get() == "":
+            bits = 0
+        else:
             bits = int(self.bits_entry.get()) # get the value of each entry and convert it into a number
+        if self.subs_entry.get() == "":
+            subs = 0
+        else:
             subs = int(self.subs_entry.get())
+        if self.donation_entry.get() == "":
+            donations = 0
+        else:
             donations = float(self.donation_entry.get())
-            bits_value = bits * settings["bits_to_currency"] / 100 # convert the bits and subs numbers to currency values based on the conversions in the settings
-            subs_value = subs * settings["subs_to_currency"]
-            total_value = bits_value + subs_value + donations # calculate the total value and show it on the screen
-            self.total_value.configure(text=self.format_currency(total_value))
-            self.update_goal_progress(total_value) # update the goals and milestones windows
-            self.update_milestone_progress(total_value)
-            # If the updated values are the same as the saved values, quit the function
-            if bits == self.full_list[2]["bits_donated"] and subs == self.full_list[2]["subs_donated"] and donations == self.full_list[2]["donations_donated"] and bits_value == self.full_list[2]["bits_value"] and subs_value == self.full_list[2]["subs_value"] and total_value == self.full_list[2]["total_value"]:
-                return
-            # If still running the function, updated the dictionary for the monetary values and mark the file as unsaved
-            self.full_list[2]["bits_donated"] = bits
-            self.full_list[2]["bits_value"] = bits_value
-            self.full_list[2]["subs_donated"] = subs
-            self.full_list[2]["subs_value"] = subs_value
-            self.full_list[2]["donations_donated"] = donations
-            self.full_list[2]["total_value"] = total_value
-            if self.filename == "Sample File":
-                self.filename = "untitled*"
-            if "*" not in self.filename:
-                self.filename = self.filename + "*"
-            self.title(f"{self.filename} - {APPTITLE}")
+        bits_value = bits * settings["bits_to_currency"] / 100 # convert the bits and subs numbers to currency values based on the conversions in the settings
+        subs_value = subs * settings["subs_to_currency"]
+        total_value = bits_value + subs_value + donations # calculate the total value and show it on the screen
+        self.total_value.configure(text=self.format_currency(total_value))
+        self.update_goal_progress(total_value) # update the goals and milestones windows
+        self.update_milestone_progress(total_value)
+        # If the updated values are the same as the saved values, quit the function
+        if bits == self.full_list[2]["bits_donated"] and subs == self.full_list[2]["subs_donated"] and donations == self.full_list[2]["donations_donated"] and bits_value == self.full_list[2]["bits_value"] and subs_value == self.full_list[2]["subs_value"] and total_value == self.full_list[2]["total_value"]:
+            return
+        # If still running the function, updated the dictionary for the monetary values and mark the file as unsaved
+        self.full_list[2]["bits_donated"] = bits
+        self.full_list[2]["bits_value"] = bits_value
+        self.full_list[2]["subs_donated"] = subs
+        self.full_list[2]["subs_value"] = subs_value
+        self.full_list[2]["donations_donated"] = donations
+        self.full_list[2]["total_value"] = total_value
+        if self.filename == "Sample File":
+            self.filename = "untitled*"
+        if "*" not in self.filename:
+            self.filename = self.filename + "*"
+        self.title(f"{self.filename} - {APPTITLE}")
 
     def format_currency(self, amount): # format a currency value with the currency symbol and 2 decimal places
         symbol = settings["currency_symbol"]
