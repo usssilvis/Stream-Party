@@ -39,6 +39,8 @@ streamParty.py uses the following Python libraries not included in the standard 
 - markdown
 - tkinterweb
 
+Special thanks to C. White for the design of the Stream Party icon.
+
 ### Video Demo
 
 Enter link here
