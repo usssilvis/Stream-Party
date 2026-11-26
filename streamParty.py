@@ -138,6 +138,7 @@ class App(ctk.CTk):
         self.minsize(800, 600) # window is resizable, but not smaller than 800x600
         self.resizable(True, True)
         self.protocol("WM_DELETE_WINDOW", self.close_app) 
+        self.iconbitmap("StreamPartyIcon.ico")
 
         # Keyboard Shortcuts (supports multiple different platforms)
         if sys.platform == "darwin":  # macOS
