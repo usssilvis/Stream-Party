@@ -156,7 +156,12 @@ class App(ctk.CTk):
         self.bind(f"<{self.MOD}-Shift-G>", lambda event: self.goal_editor())
         self.bind(f"<{self.MOD}-Shift-M>", lambda event: self.milestone_editor())
 
-        self.full_list = open_goals_and_milestones(settings["last_opened_file"]) # attempts to load the last file opened, returns None on failure
+        temp_full_list = open_goals_and_milestones(settings["last_opened_file"]) # attempts to load the last file opened, returns None on failure
+        valid = self.check_json_structure(temp_full_list) # checks the structure of opened file
+        if valid:
+            self.full_list = temp_full_list
+        else:
+            self.full_list = None
         if self.full_list is not None:
             self.filename = Path(settings["last_opened_file"]).name # uses the loaded file for the file name used in the title
         else:
@@ -542,7 +547,7 @@ class App(ctk.CTk):
         self.add_goal_button_frame.place(relwidth=0.2, relheight=1, relx=0.1, rely=0)
         self.add_goal_button = ctk.CTkButton(self.add_goal_button_frame, text="Add Goal", command=self.add_goal, fg_color=self.button_progress_colors, hover_color=self.button_hover_colors)
         self.add_goal_button.pack(fill="both", expand=True, padx=20, pady=20)
-        # Option menu used to decide while goal ID to delete (reports error if none selected)
+        # Option menu used to decide which goal ID to delete (reports error if none selected)
         self.goal_delete_option_frame = ctk.CTkFrame(self.goal_button_frame, fg_color=(colors["light"], colors["dark"]))
         self.goal_delete_option_frame.place(relwidth=0.2, relheight=1, relx=0.3, rely=0)
         self.goal_delete_option_menu = ctk.CTkOptionMenu(self.goal_delete_option_frame, state="disabled", values=["ID"], anchor="center", fg_color=self.button_progress_colors, button_color=self.button_progress_colors)
