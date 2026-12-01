@@ -32,6 +32,7 @@ class ErrorToplevelWindow(ctk.CTkToplevel): # Used to report errors due to user 
         self.label = ctk.CTkLabel(self, text=text, font=ctk.CTkFont(size=18, weight="bold"))
         self.label.pack(pady=120)
         self.bind("<Escape>", lambda event: self.destroy()) # Esc key closes the window
+        self.iconbitmap("StreamPartyIcon.ico")
 
 class DocToplevelWindow(ctk.CTkToplevel): # Used to display the README.md file in a window
     def __init__(self):
@@ -40,6 +41,7 @@ class DocToplevelWindow(ctk.CTkToplevel): # Used to display the README.md file i
         self.geometry("800x600")
         self.minsize(800, 600) # Doc window is resizable, but not smaller than 800x600
         self.resizable(True, True) 
+        self.iconbitmap("StreamPartyIcon.ico")
 
 class EditorWindow(ctk.CTkToplevel): # Used to edit goals and milestones in a window
     def __init__(self, title):
@@ -49,6 +51,7 @@ class EditorWindow(ctk.CTkToplevel): # Used to edit goals and milestones in a wi
         self.resizable(False, False) # the window is not resizable
         self.transient(self.master)  # Set the parent window
         self.grab_set()  # Make the window modal
+        self.iconbitmap("StreamPartyIcon.ico")
 
 class DialogWindow(ctk.CTkToplevel): # virtually identical to ctk.CTkInputDialog, I just wanted to be able to validate the input to the entry
     def __init__(self, title, text, validate, validatecommand):
@@ -71,6 +74,7 @@ class DialogWindow(ctk.CTkToplevel): # virtually identical to ctk.CTkInputDialog
         self._cancel_button.grid(row=2, column=1, columnspan=1, padx=(10, 20), pady=(0, 20), sticky="ew")
         self.after(150, lambda: self._entry.focus())  # set focus to entry with slight delay, otherwise it won't work
         self._entry.bind("<Return>", self._ok_event) # Enter key triggers the OK button
+        self.iconbitmap("StreamPartyIcon.ico")
 
     def _ok_event(self, event=None):
         self._user_input = self._entry.get()
@@ -331,6 +335,7 @@ class App(ctk.CTk):
             confirm.bind("<y>", lambda event: self.destroy()) # y or n keys can be used to select the Yes or No buttons
             confirm.bind("<n>", lambda event: confirm.destroy())
             confirm.bind("<Escape>", lambda event: confirm.destroy()) # Esc key destroys the popup and does not close the program
+            confirm.iconbitmap("StreamPartyIcon.ico")
         else:
             self.destroy() # closes the program without a prompt if the file is saved
     
@@ -1150,6 +1155,7 @@ class App(ctk.CTk):
             confirm.bind("<y>", lambda event: [confirm.destroy(), button_selection.set("Yes")])
             confirm.bind("<n>", lambda event: [confirm.destroy(), button_selection.set("No")])
             confirm.bind("<Escape>", lambda event: [confirm.destroy(), button_selection.set("No")])
+            confirm.iconbitmap("StreamPartyIcon.ico")
             confirm.wait_window()  # Wait for the window to be closed
         if button_selection.get() == "Yes": # if the user wants to create a new file
             self.full_list = None # temporarily set the full list to None so that all progress widgets can be deleted
@@ -1183,6 +1189,7 @@ class App(ctk.CTk):
             confirm.bind("<y>", lambda event: [confirm.destroy(), button_selection.set("Yes")])
             confirm.bind("<n>", lambda event: [confirm.destroy(), button_selection.set("No")])
             confirm.bind("<Escape>", lambda event: [confirm.destroy(), button_selection.set("No")])
+            confirm.iconbitmap("StreamPartyIcon.ico")
             confirm.wait_window()  # Wait for the window to be closed
         filetypes = ("JSON files", "*.json") # only allow JSON files to be opened
         filepath = Path(settings.get("directory", str(Path.cwd()))) # start looking for files in the last used directory
@@ -1255,6 +1262,7 @@ class App(ctk.CTk):
             # Add keybinds for closing the window
             confirm.bind("<y>", lambda event: [confirm.destroy(), button_selection.set("Yes")])
             confirm.bind("<n>", lambda event: [confirm.destroy(), button_selection.set("No")])
+            confirm.iconbitmap("StreamPartyIcon.ico")
             confirm.bind("<Escape>", lambda event: [confirm.destroy(), button_selection.set("No")])
             confirm.wait_window()  # Wait for the window to be closed
         self.filename = "Sample File"
