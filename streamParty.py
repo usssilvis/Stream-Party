@@ -171,9 +171,12 @@ class App(ctk.CTk):
         self.bind(f"<{self.MOD}-Shift-M>", lambda event: self.milestone_editor())
 
         temp_full_list = open_goals_and_milestones(settings["last_opened_file"]) # attempts to load the last file opened, returns None on failure
-        valid = self.check_json_structure(temp_full_list) # checks the structure of opened file
-        if valid:
-            self.full_list = temp_full_list
+        if temp_full_list is not None:
+            valid = self.check_json_structure(temp_full_list) # checks the structure of opened file
+            if valid:
+                self.full_list = temp_full_list
+            else:
+                self.full_list = None
         else:
             self.full_list = None
         if self.full_list is not None:
