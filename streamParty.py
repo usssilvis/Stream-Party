@@ -721,7 +721,11 @@ class App(ctk.CTk):
                 continue
             goal_id = int(id[0].get())
             goal_name = id[1].get()
-            goal_value = int(id[2].get())
+            try:
+                goal_value = int(id[2].get())
+            except ValueError:
+                error_window = ErrorToplevelWindow(title="Invalid Value", text="Value cannot be blank")
+                return
             goal_id_found = False
             for goal in self.full_list[0]: # check to see if the goal ID already exists
                 if goal["goal_id"] == goal_id:
@@ -928,7 +932,11 @@ class App(ctk.CTk):
                 continue
             milestone_id = int(id[0].get())
             milestone_name = id[1].get()
-            milestone_value = int(id[2].get())
+            try:
+                milestone_value = int(id[2].get())
+            except ValueError:
+                error_window = ErrorToplevelWindow(title="Invalid Value", text="Value cannot be blank")
+                return
             milestone_id_found = False
             for milestone in self.full_list[1]: # check to see if the milestone ID already exists
                 if milestone["milestone_id"] == milestone_id:
