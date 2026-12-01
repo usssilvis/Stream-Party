@@ -7,6 +7,7 @@ import json # https://docs.python.org/3/library/json.html
 import jsonschema # https://python-jsonschema.readthedocs.io/en/stable/
 import markdown # https://pypi.org/project/Markdown/
 from pathlib import Path
+import os
 import sys # https://docs.python.org/3/library/sys.html
 from tkinterweb import HtmlFrame # https://tkinterweb.readthedocs.io/en/latest/
 
@@ -32,7 +33,7 @@ class ErrorToplevelWindow(ctk.CTkToplevel): # Used to report errors due to user 
         self.label = ctk.CTkLabel(self, text=text, font=ctk.CTkFont(size=18, weight="bold"))
         self.label.pack(pady=120)
         self.bind("<Escape>", lambda event: self.destroy()) # Esc key closes the window
-        self.iconbitmap("StreamPartyIcon.ico")
+        self.iconbitmap(resource_path("StreamPartyIcon.ico"))
 
 class DocToplevelWindow(ctk.CTkToplevel): # Used to display the README.md file in a window
     def __init__(self):
@@ -41,7 +42,7 @@ class DocToplevelWindow(ctk.CTkToplevel): # Used to display the README.md file i
         self.geometry("800x600")
         self.minsize(800, 600) # Doc window is resizable, but not smaller than 800x600
         self.resizable(True, True) 
-        self.iconbitmap("StreamPartyIcon.ico")
+        self.iconbitmap(resource_path("StreamPartyIcon.ico"))
 
 class EditorWindow(ctk.CTkToplevel): # Used to edit goals and milestones in a window
     def __init__(self, title):
@@ -51,7 +52,7 @@ class EditorWindow(ctk.CTkToplevel): # Used to edit goals and milestones in a wi
         self.resizable(False, False) # the window is not resizable
         self.transient(self.master)  # Set the parent window
         self.grab_set()  # Make the window modal
-        self.iconbitmap("StreamPartyIcon.ico")
+        self.iconbitmap(resource_path("StreamPartyIcon.ico"))
 
 class DialogWindow(ctk.CTkToplevel): # virtually identical to ctk.CTkInputDialog, I just wanted to be able to validate the input to the entry
     def __init__(self, title, text, validate, validatecommand):
@@ -74,7 +75,7 @@ class DialogWindow(ctk.CTkToplevel): # virtually identical to ctk.CTkInputDialog
         self._cancel_button.grid(row=2, column=1, columnspan=1, padx=(10, 20), pady=(0, 20), sticky="ew")
         self.after(150, lambda: self._entry.focus())  # set focus to entry with slight delay, otherwise it won't work
         self._entry.bind("<Return>", self._ok_event) # Enter key triggers the OK button
-        self.iconbitmap("StreamPartyIcon.ico")
+        self.iconbitmap(resource_path("StreamPartyIcon.ico"))
 
     def _ok_event(self, event=None):
         self._user_input = self._entry.get()
@@ -133,6 +134,15 @@ colors = { # enables changing the color theme of the app without restarting
 APPTITLE = "Stream Party"
 MAX_GOALS_MILESTONES = 10
 
+def resource_path(relative_path): # used to find the path to the icon file when the app is compiled into an executable
+    """ Get absolute path to resource, works for dev and for PyInstaller """
+    try:
+        # PyInstaller creates a temp folder and stores path in _MEIPASS
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, relative_path)
+
 class App(ctk.CTk):
     def __init__(self):
         self.load_user_settings() # loads user settings, or creates them if the file doesn't exist
@@ -142,7 +152,7 @@ class App(ctk.CTk):
         self.minsize(800, 600) # window is resizable, but not smaller than 800x600
         self.resizable(True, True)
         self.protocol("WM_DELETE_WINDOW", self.close_app) 
-        self.iconbitmap("StreamPartyIcon.ico")
+        self.iconbitmap(resource_path("StreamPartyIcon.ico"))
 
         # Keyboard Shortcuts (supports multiple different platforms)
         if sys.platform == "darwin":  # macOS
@@ -335,7 +345,7 @@ class App(ctk.CTk):
             confirm.bind("<y>", lambda event: self.destroy()) # y or n keys can be used to select the Yes or No buttons
             confirm.bind("<n>", lambda event: confirm.destroy())
             confirm.bind("<Escape>", lambda event: confirm.destroy()) # Esc key destroys the popup and does not close the program
-            confirm.iconbitmap("StreamPartyIcon.ico")
+            confirm.iconbitmap(resource_path("StreamPartyIcon.ico"))
         else:
             self.destroy() # closes the program without a prompt if the file is saved
     
@@ -1155,7 +1165,7 @@ class App(ctk.CTk):
             confirm.bind("<y>", lambda event: [confirm.destroy(), button_selection.set("Yes")])
             confirm.bind("<n>", lambda event: [confirm.destroy(), button_selection.set("No")])
             confirm.bind("<Escape>", lambda event: [confirm.destroy(), button_selection.set("No")])
-            confirm.iconbitmap("StreamPartyIcon.ico")
+            confirm.iconbitmap(resource_path("StreamPartyIcon.ico"))
             confirm.wait_window()  # Wait for the window to be closed
         if button_selection.get() == "Yes": # if the user wants to create a new file
             self.full_list = None # temporarily set the full list to None so that all progress widgets can be deleted
@@ -1189,7 +1199,7 @@ class App(ctk.CTk):
             confirm.bind("<y>", lambda event: [confirm.destroy(), button_selection.set("Yes")])
             confirm.bind("<n>", lambda event: [confirm.destroy(), button_selection.set("No")])
             confirm.bind("<Escape>", lambda event: [confirm.destroy(), button_selection.set("No")])
-            confirm.iconbitmap("StreamPartyIcon.ico")
+            confirm.iconbitmap(resource_path("StreamPartyIcon.ico"))
             confirm.wait_window()  # Wait for the window to be closed
         filetypes = ("JSON files", "*.json") # only allow JSON files to be opened
         filepath = Path(settings.get("directory", str(Path.cwd()))) # start looking for files in the last used directory
@@ -1262,7 +1272,7 @@ class App(ctk.CTk):
             # Add keybinds for closing the window
             confirm.bind("<y>", lambda event: [confirm.destroy(), button_selection.set("Yes")])
             confirm.bind("<n>", lambda event: [confirm.destroy(), button_selection.set("No")])
-            confirm.iconbitmap("StreamPartyIcon.ico")
+            confirm.iconbitmap(resource_path("StreamPartyIcon.ico"))
             confirm.bind("<Escape>", lambda event: [confirm.destroy(), button_selection.set("No")])
             confirm.wait_window()  # Wait for the window to be closed
         self.filename = "Sample File"
@@ -1302,14 +1312,14 @@ class App(ctk.CTk):
                         dark_mode = False
                 except NameError:
                     dark_mode = False
-            with open("README.md", "r") as f: # read in the README.md (the documentation)
+            with open(resource_path("README.md"), "r") as f: # read in the README.md (the documentation)
                 self.readme_raw_text = f.read()
-            with open("style.css", "r") as f: # read in the ctyle.css (the style definition for the window)
+            with open(resource_path("style.css"), "r") as f: # read in the ctyle.css (the style definition for the window)
                 self.css = f.read()
             self.html = markdown.markdown(self.readme_raw_text, extensions=["tables", "toc"]) # convert the markdown to HTML
             self.docwindow = DocToplevelWindow() # create the documentation window
             self.docframe = HtmlFrame(self.docwindow, dark_theme_enabled=dark_mode, on_link_click=self.handle_link_click) # create a frame to put the HTML into, provide the dark_mode setting
-            self.docframe.load_html(self.html) # load the HTML and the CSS to the frame
+            self.docframe.load_html(self.html, base_url=(Path(resource_path("")).resolve().as_uri()+"/")) # load the HTML and the CSS to the frame
             self.docframe.add_css(self.css)
             self.docwindow.bind(f"<Escape>", lambda event: self.docwindow.destroy()) # add a keybind to destroy the window
             self.docframe.pack(fill="both", expand=True) # pack the frame into the window and focus the window
