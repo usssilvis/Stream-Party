@@ -9,10 +9,10 @@
 - [Menu Options](#menu-options)
     - [File Menu](#file-menu)
     - [Settings Menu](#settings-menu)
-    - [Help](#help)
     - [Goal Editor](#goal-editor)
     - [Milestone Editor](#milestone-editor)
     - [Calculate Total](#calculate-total)
+    - [Help](#help)
 - [Editing Goals and Milestones](#editing-goals-and-milestones)
     - [Goal Editor Window](#goal-editor-window)
     - [Milestone Editor Window](#milestone-editor-window)
@@ -112,10 +112,6 @@ The settings that can be changed via the Settings Menu are:
 
 Other settings are also saved to user_settings.json, but these are the ones that can be changed via the Menu Options.
 
-### Help 
-
-The Help button opens this file as an HTML page in a new window. 
-
 ### Goal Editor
 
 The Goal Editor button opens up the Goal Editor window. For more details, see the [Goal Editor Window](#goal-editor-window) section.
@@ -127,6 +123,10 @@ The Milestone Editor button opens up the Milestone Editor window. For more detai
 ### Calculate Total
 
 The Calculate Total button uses the entries for bits, subs, and donations on the main window and the currency symbol and conversion settings to calculate the total value of the bits, subs, and donations and display it on the main window. The total value can also be calculated by pressing Enter on any of the fields. The button/Enter will do nothing if any of the entries are empty.
+
+### Help 
+
+The Help button opens this file as an HTML page in a new window. 
 
 ## Editing Goals and Milestones
 
