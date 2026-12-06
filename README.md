@@ -43,7 +43,7 @@ Special thanks to C. White for the design of the Stream Party icon.
 
 ### Video Demo
 
-Enter link here
+https://www.youtube.com/watch?v=zP6QGfFxsbo
 
 ## Main Window
 
